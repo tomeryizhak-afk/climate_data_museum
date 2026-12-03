@@ -16,7 +16,7 @@
   "refreshMinutes": 10,
   "defaultLanguage": "en",
   "heat": {
-    "hotDayThresholdC": 33,
+    "hotDayThresholdC": 31,
     "trendStartYear": 1985,
     "station": {
       "meteostatId": "40179",
