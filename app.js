@@ -2,7 +2,7 @@
    Reads config.json, data/metrics.json (static layer) and data/keyed.json (written by the GitHub Action),
    then calls the browser-safe live sources directly. No build step, no libraries. */
 {
-const VERSION = '2026-12-03d';
+const VERSION = '2026-12-03e';
 console.info('[CDM] dashboard version ' + VERSION);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -26,7 +26,7 @@ const T = {
     weather: 'Temperature now', weatherSub: (f, h) => `Feels like ${f}°C · today's high ${h}°C`,
     waqi: 'Air quality index (stations)', waqiSub: (lvl, pm, st) => `${lvl}${pm != null ? ` · PM2.5 index ${pm}` : ''} · ${st}`,
     airModel: 'Fine particles PM2.5 (model)', airModelSub: (p10, no2, eu) => `PM10 ${p10} · NO₂ ${no2} μg/m³ · European AQI ${eu}`,
-    buses: 'Buses on the road', busesSub: t => `reporting in the Tel Aviv area at ${t}`,
+    buses: 'Buses on the road', busesSub: t => `reporting in the Tel Aviv area at ${t}`, national: n => `${n} across Israel`,
     bikes: 'Tel-O-Fun bikes free', bikesSub: (n, e) => `across ${n} stations${e ? ` · ${e} e-bikes` : ''}`,
     nature: 'Species seen in the city', natureSub: (n, d) => `${n} observations around Tel Aviv in the past ${d} days (GBIF)`,
     hotdays: 'Hot days this year', hotSub: (th, y, end, avg, a, b) => `days ≥ ${th}°C in ${y} through ${end}. Same stretch in ${a}–${b}: ${avg} on average`,
@@ -56,7 +56,7 @@ const T = {
     weather: 'הטמפרטורה עכשיו', weatherSub: (f, h) => `מורגשת ${f}°C · המרבית היום ${h}°C`,
     waqi: 'מדד איכות האוויר (תחנות)', waqiSub: (lvl, pm, st) => `${lvl}${pm != null ? ` · מדד PM2.5 ${pm}` : ''} · ${st}`,
     airModel: 'חלקיקים עדינים PM2.5 (מודל)', airModelSub: (p10, no2, eu) => `PM10 ${p10} · NO₂ ${no2} מק"ג/מ"ק · מדד אירופי ${eu}`,
-    buses: 'אוטובוסים בדרכים', busesSub: t => `מדווחים באזור תל אביב ב-${t}`,
+    buses: 'אוטובוסים בדרכים', busesSub: t => `מדווחים באזור תל אביב ב-${t}`, national: n => `${n} בכל הארץ`,
     bikes: 'אופני תל-אופן פנויים', bikesSub: (n, e) => `ב-${n} תחנות${e ? ` · ${e} חשמליים` : ''}`,
     nature: 'מינים שנצפו בעיר', natureSub: (n, d) => `${n} תצפיות באזור תל אביב ב-${d} הימים האחרונים (GBIF)`,
     hotdays: 'ימים חמים השנה', hotSub: (th, y, end, avg, a, b) => `ימים של ${th}°C ומעלה ב-${y} עד ${end}. באותה תקופה ב-\u2066${a}–${b}\u2069: ${avg} בממוצע`,
@@ -159,35 +159,26 @@ const LOAD = {
     const d = r.data; return { aqi: Number(d.aqi), pm: d.iaqi?.pm25?.v ?? null, station: d.city?.name || w.feed, at: d.time?.iso || (d.time?.s && d.time?.tz ? d.time.s.replace(' ', 'T') + d.time.tz : null) || (d.time?.v ? d.time.v * 1000 : Date.now()) };
   },
   async buses() {
-    const base = 'https://open-bus-stride-api.hasadna.org.il/siri_vehicle_locations/list';
+    // Stride stores the national SIRI feed as one "snapshot" per minute, each holding every bus position in Israel.
+    // Take the newest fully loaded snapshot and count the distinct rides inside the Tel Aviv box.
+    const api = 'https://open-bus-stride-api.hasadna.org.il';
+    const snaps = await getJSON(`${api}/siri_snapshots/list?limit=10&order_by=id%20desc`, 20000);
+    const done = (snaps || []).filter(x => /loaded|success|done/i.test(String(x.etl_status)) && (x.num_successful_parse_vehicle_locations || 0) > 0);
+    const snap = done[0] || (snaps || [])[1];
+    if (!snap) throw new Error('no loaded snapshot');
     const b = CFG.location.bbox;
-    const box = `&lat__greater_or_equal=${b.latMin}&lat__lower_or_equal=${b.latMax}&lon__greater_or_equal=${b.lonMin}&lon__lower_or_equal=${b.lonMax}`;
     const inBox = v => v.lat >= b.latMin && v.lat <= b.latMax && v.lon >= b.lonMin && v.lon <= b.lonMax;
-    const q = (t0, t1, extra) => `${base}?recorded_at_time_from=${encodeURIComponent(new Date(t0).toISOString())}&recorded_at_time_to=${encodeURIComponent(new Date(t1).toISOString())}${extra}`;
-    let boxOk = cache.get('stride-box', 864e5) !== false;
-    const win = async (t0, t1) => {
-      if (boxOk) {
-        try { const r = await getJSON(q(t0, t1, box + '&limit=5000'), 20000); cache.set('stride-box', true); return r; }
-        catch (e) { console.warn('[CDM] buses: area filter failed, filtering in the browser instead', e); boxOk = false; cache.set('stride-box', false); }
-      }
-      const r = await getJSON(q(Math.max(t0, t1 - 150000), t1, '&limit=10000'), 25000);
-      return (Array.isArray(r) ? r : []).filter(inBox);
-    };
-    // The feed usually runs a few minutes behind. Remember the lag so the next load asks for the right window straight away.
-    const lag = cache.get('stride-lag', 6 * 36e5) ?? 4 * 60000;
-    let list = []; try { list = await win(Date.now() - lag - 3 * 60000, Date.now()); } catch (e) { console.warn('[CDM] buses: recent window failed', e); }
-    if (!list.length) {   // slow path: find where the feed currently is
-      const latest = await getJSON(`${base}?limit=1&order_by=recorded_at_time%20desc`, 20000);
-      const tl = toDate(latest?.[0]?.recorded_at_time)?.getTime(); if (!tl) throw new Error('feed empty');
-      list = await win(tl - 3 * 60000, tl + 1000);
-    }
-    if (!list.length) throw new Error('no buses in the area');
-    const tms = v => toDate(v.recorded_at_time)?.getTime() || 0;
-    const t1 = Math.max(...list.map(tms)); if (!t1) throw new Error('no timestamps');
-    cache.set('stride-lag', Math.max(0, Date.now() - t1));
-    const cut = t1 - 2 * 60000;
-    const ids = new Set(list.filter(v => tms(v) >= cut).map(v => v.siri_ride__vehicle_ref ?? v.siri_ride_stop__siri_ride_id ?? v.siri_ride_stop_id ?? v.id));
-    return { n: ids.size, at: t1 };
+    const box = `&lat__greater_or_equal=${b.latMin}&lat__lower_or_equal=${b.latMax}&lon__greater_or_equal=${b.lonMin}&lon__lower_or_equal=${b.lonMax}`;
+    const url = extra => `${api}/siri_vehicle_locations/list?siri_snapshot_ids=${snap.id}${extra}&limit=15000`;
+    let list;
+    try { list = await getJSON(url(box), 25000); }
+    catch (e) { console.warn('[CDM] buses: area filter failed, filtering in the browser instead', e); list = await getJSON(url(''), 30000); }
+    list = (Array.isArray(list) ? list : []).filter(inBox);
+    const ids = new Set(list.map(v => v.siri_ride__vehicle_ref || v.siri_ride__id || v.siri_ride_stop_id || v.id));
+    const lim = Date.now() + 5 * 60000;
+    const at = Math.max(0, ...list.map(v => toDate(v.recorded_at_time)?.getTime() || 0).filter(x => x <= lim)) || toDate(snap.etl_end_time) || Date.now();
+    console.info(`[CDM] buses: snapshot ${snap.snapshot_id}, ${list.length} positions in the box, ${ids.size} distinct buses, ${snap.num_successful_parse_vehicle_locations} nationwide`);
+    return { n: ids.size, national: snap.num_successful_parse_vehicle_locations ?? null, at };
   },
   async bikes() {
     let id = CFG.citybikes.networkId, r;
@@ -299,7 +290,7 @@ function viewRaw(id) {
       case 'weather': val = `${fmt(d.n, 1)}°C`; sub = t('weatherSub', fmt(d.f, 1), fmt(d.h, 1)); break;
       case 'waqi': { const l = aqiLevel(d.aqi); val = fmt(d.aqi); sub = t('waqiSub', `<span class="lvl st ${l.cls}">${esc(l.txt)}</span>`, d.pm, esc(d.station)); break; }
       case 'airModel': val = `${fmt(d.pm25, 1)} μg/m³`; sub = t('airModelSub', fmt(d.pm10, 1), fmt(d.no2, 1), fmt(d.eu)); break;
-      case 'buses': val = fmt(d.n); sub = t('busesSub', timeStr(d.at)); break;
+      case 'buses': val = fmt(d.n); sub = t('busesSub', timeStr(d.at)) + (d.national ? ` · ${t('national', fmt(d.national))}` : ''); break;
       case 'bikes': val = fmt(d.n); sub = t('bikesSub', fmt(d.stations), d.eb ? fmt(d.eb) : 0); break;
       case 'nature': val = fmt(d.n); sub = t('natureSub', fmt(d.obs), fmt(d.days)); break;
       case 'hotdays': val = fmt(d.n); sub = t('hotSub', CFG.heat.hotDayThresholdC, d.y, dateStr(d.end), fmt(d.avg, 1), d.a, d.b); break;
