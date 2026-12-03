@@ -78,15 +78,28 @@ const L = o => o == null ? '' : typeof o === 'string' ? o : (o[lang] ?? o.en ?? 
 const fmt = (n, d = 0) => n == null || isNaN(n) ? '–' : Number(n).toLocaleString(lang === 'he' ? 'he-IL' : 'en-GB', { maximumFractionDigits: d, minimumFractionDigits: d });
 const tz = () => CFG?.location?.timezone || 'Asia/Jerusalem';
 const dayStr = d => new Intl.DateTimeFormat('en-CA', { timeZone: tz() }).format(d);       // YYYY-MM-DD, local
-const timeStr = d => d ? new Intl.DateTimeFormat(lang === 'he' ? 'he-IL' : 'en-GB', { timeZone: tz(), hour: '2-digit', minute: '2-digit' }).format(new Date(d)) : '';
-const dateStr = s => new Intl.DateTimeFormat(lang === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(s + 'T12:00:00Z'));
+// Feeds send times in many shapes (ISO, ISO with both an offset and a Z, Unix seconds). Never let one bad value throw.
+const toDate = v => {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  if (typeof v === 'number' || /^\d{9,13}$/.test(String(v))) { const n = Number(v); const d = new Date(n < 1e11 ? n * 1000 : n); return isNaN(d) ? null : d; }
+  let d = new Date(v); if (!isNaN(d)) return d;
+  d = new Date(String(v).replace(/([+-]\d\d:?\d\d)Z$/, '$1').replace(' ', 'T')); return isNaN(d) ? null : d;
+};
+const timeStr = v => { const d = toDate(v); try { return d ? new Intl.DateTimeFormat(lang === 'he' ? 'he-IL' : 'en-GB', { timeZone: tz(), hour: '2-digit', minute: '2-digit' }).format(d) : ''; } catch { return ''; } };
+const dateStr = s => { const d = toDate(String(s ?? '').slice(0, 10) + 'T12:00:00Z'); try { return d ? new Intl.DateTimeFormat(lang === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d) : String(s ?? ''); } catch { return String(s ?? ''); } };
 
-async function getJSON(url, ms = 20000) {
+// Small localStorage cache for slow, slow-changing feeds (history, yearly data). Safe if storage is unavailable.
+const cache = {
+  get(k, maxAgeMs) { try { const v = JSON.parse(localStorage.getItem('cdm-' + k)); if (v && Date.now() - v.t < maxAgeMs) return v.d; } catch { } return null; },
+  set(k, d) { try { localStorage.setItem('cdm-' + k, JSON.stringify({ t: Date.now(), d })); } catch { } }
+};
+async function getJSON(url, ms = 15000) {
   const c = new AbortController(); const tm = setTimeout(() => c.abort(), ms);
   try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
   finally { clearTimeout(tm); }
 }
-async function getText(url, ms = 25000) {
+async function getText(url, ms = 20000) {
   const c = new AbortController(); const tm = setTimeout(() => c.abort(), ms);
   try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.text(); }
   finally { clearTimeout(tm); }
@@ -145,12 +158,23 @@ const LOAD = {
   },
   async buses() {
     const base = 'https://open-bus-stride-api.hasadna.org.il/siri_vehicle_locations/list';
-    const latest = await getJSON(`${base}?limit=1&order_by=recorded_at_time%20desc`, 30000);
-    const t1 = latest?.[0]?.recorded_at_time; if (!t1) throw new Error('empty');
-    const t0 = new Date(new Date(t1).getTime() - 120000).toISOString();
     const b = CFG.location.bbox;
-    const list = await getJSON(`${base}?recorded_at_time_from=${encodeURIComponent(t0)}&recorded_at_time_to=${encodeURIComponent(t1)}&lat__greater_or_equal=${b.latMin}&lat__lower_or_equal=${b.latMax}&lon__greater_or_equal=${b.lonMin}&lon__lower_or_equal=${b.lonMax}&limit=10000`, 30000);
-    const ids = new Set(list.map(v => v.siri_ride__vehicle_ref ?? v.siri_ride_stop__siri_ride_id ?? v.siri_ride_stop_id ?? v.id));
+    const box = `&lat__greater_or_equal=${b.latMin}&lat__lower_or_equal=${b.latMax}&lon__greater_or_equal=${b.lonMin}&lon__lower_or_equal=${b.lonMax}`;
+    const win = async (t0, t1) => getJSON(`${base}?recorded_at_time_from=${encodeURIComponent(new Date(t0).toISOString())}&recorded_at_time_to=${encodeURIComponent(new Date(t1).toISOString())}${box}&limit=5000`, 20000);
+    // The feed usually runs a few minutes behind. Remember the lag so the next load asks for the right window straight away.
+    const lag = cache.get('stride-lag', 6 * 36e5) ?? 4 * 60000;
+    let list = await win(Date.now() - lag - 3 * 60000, Date.now());
+    if (!list.length) {   // slow path: find where the feed currently is
+      const latest = await getJSON(`${base}?limit=1&order_by=recorded_at_time%20desc`, 20000);
+      const tl = toDate(latest?.[0]?.recorded_at_time)?.getTime(); if (!tl) throw new Error('feed empty');
+      list = await win(tl - 3 * 60000, tl + 1000);
+    }
+    if (!list.length) throw new Error('no buses in the area');
+    const tms = v => toDate(v.recorded_at_time)?.getTime() || 0;
+    const t1 = Math.max(...list.map(tms)); if (!t1) throw new Error('no timestamps');
+    cache.set('stride-lag', Math.max(0, Date.now() - t1));
+    const cut = t1 - 2 * 60000;
+    const ids = new Set(list.filter(v => tms(v) >= cut).map(v => v.siri_ride__vehicle_ref ?? v.siri_ride_stop__siri_ride_id ?? v.siri_ride_stop_id ?? v.id));
     return { n: ids.size, at: t1 };
   },
   async bikes() {
@@ -164,27 +188,42 @@ const LOAD = {
     const st = r.network.stations || [];
     const free = st.reduce((s, x) => s + (x.free_bikes || 0), 0);
     const eb = st.reduce((s, x) => s + (x.extra?.ebikes || 0), 0);
-    const at = st.map(x => x.timestamp).filter(Boolean).sort().pop();
+    const at = Math.max(0, ...st.map(x => toDate(x.timestamp)?.getTime() || 0));
     return { n: free, stations: st.length, eb, at: at || Date.now() };
   },
   async nature() {
     const b = CFG.location.bbox, days = CFG.gbif.days || 365;
     const to = dayStr(new Date()), from = dayStr(new Date(Date.now() - days * 864e5));
-    const r = await getJSON(`https://api.gbif.org/v1/occurrence/search?decimalLatitude=${b.latMin},${b.latMax}&decimalLongitude=${b.lonMin},${b.lonMax}&eventDate=${from},${to}&limit=0&facet=speciesKey&facetLimit=5000`, 30000);
+    let r = cache.get('gbif-' + days, 6 * 36e5);
+    if (!r) { const j = await getJSON(`https://api.gbif.org/v1/occurrence/search?decimalLatitude=${b.latMin},${b.latMax}&decimalLongitude=${b.lonMin},${b.lonMax}&eventDate=${from},${to}&limit=0&facet=speciesKey&facetLimit=5000`, 20000); r = { count: j.count, facets: [{ counts: { length: j.facets?.[0]?.counts?.length ?? 0 } }] }; cache.set('gbif-' + days, r); }
     return { n: r.facets?.[0]?.counts?.length ?? 0, obs: r.count, days, at: Date.now() };
   },
   async hotdays() {
     const { lat, lon } = CFG.location, th = CFG.heat.hotDayThresholdC, y0 = CFG.heat.trendStartYear;
-    const end = dayStr(new Date(Date.now() - 6 * 864e5));
-    const r = await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${y0}-01-01&end_date=${end}&daily=temperature_2m_max&timezone=${encodeURIComponent(tz())}`, 45000);
-    return heatFrom(r.daily.time, r.daily.temperature_2m_max, end);
+    const end = dayStr(new Date(Date.now() - 6 * 864e5)), key = `archive-${lat}-${lon}-${y0}`;
+    let d = cache.get(key, 24 * 36e5);   // 40 years of daily data changes once a day: fetch it at most daily
+    if (!d) {
+      const r = await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${y0}-01-01&end_date=${end}&daily=temperature_2m_max&timezone=${encodeURIComponent(tz())}`, 30000);
+      d = { start: r.daily.time[0], tmax: r.daily.temperature_2m_max, end: r.daily.time[r.daily.time.length - 1] };
+      cache.set(key, d);
+    }
+    const s0 = new Date(d.start + 'T12:00:00Z').getTime();
+    const times = d.tmax.map((_, i) => new Date(s0 + i * 864e5).toISOString().slice(0, 10));
+    return heatFrom(times, d.tmax, d.end);
   },
   async renew() {
-    const txt = await getText('https://ourworldindata.org/grapher/share-electricity-renewables.csv?useColumnShortNames=true');
-    const rows = csv(txt); const h = rows.shift(); const vi = h.length - 1, yi = h.findIndex(x => /year/i.test(x)), ei = h.findIndex(x => /entity/i.test(x));
-    const pick = name => rows.filter(r => r[ei] === name).map(r => ({ y: +r[yi], v: +r[vi] })).filter(p => !isNaN(p.v));
-    const il = pick('Israel'), eu = pick(CFG.owid.compareEntity || 'European Union (27)');
-    if (!il.length) throw new Error('no Israel rows');
+    let R = cache.get('owid', 24 * 36e5);   // yearly data: fetch at most daily
+    if (!R) {
+      const base = 'https://ourworldindata.org/grapher/share-electricity-renewables.csv?useColumnShortNames=true';
+      // Ask for just Israel and the EU (a few KB) and fall back to the full file (all countries) if that fails.
+      let txt; try { txt = await getText(base + '&csvType=filtered&country=ISR~OWID_EU27', 15000); } catch { txt = await getText(base, 30000); }
+      const rows = csv(txt); const h = rows.shift(); const vi = h.length - 1, yi = h.findIndex(x => /year/i.test(x)), ei = h.findIndex(x => /entity/i.test(x));
+      const pick = name => rows.filter(r => r[ei] === name).map(r => ({ y: +r[yi], v: +r[vi] })).filter(p => !isNaN(p.v));
+      R = { il: pick('Israel'), eu: pick(CFG.owid.compareEntity || 'European Union (27)') };
+      if (!R.il.length) throw new Error('no Israel rows');
+      cache.set('owid', R);
+    }
+    const { il, eu } = R;
     series.renew = { il, eu };
     const last = il[il.length - 1], euL = eu.find(p => p.y === last.y);
     return { v: last.v, y: last.y, eu: euL?.v ?? null, at: Date.now() };
@@ -237,7 +276,8 @@ function keyedState(id) {
 /* ---------- tile view ---------- */
 function aqiLevel(a) { const i = a <= 50 ? 0 : a <= 100 ? 1 : a <= 150 ? 2 : a <= 200 ? 3 : a <= 300 ? 4 : 5; return { i, txt: t('aqi')[i], cls: i === 0 ? 'live' : i === 1 ? 'demo' : 'err' }; }
 
-function view(id) {
+function view(id) { try { return viewRaw(id); } catch (e) { console.error('[CDM] view', id, e); return { val: '–', sub: '', label: T[lang][id] && typeof T[lang][id] === 'string' ? T[lang][id] : id }; } }
+function viewRaw(id) {
   const s = S[id] || { st: 'load' }, d = s.d || {};
   let val = '–', sub = '';
   if (s.st === 'live' || s.st === 'demo') {
@@ -282,7 +322,7 @@ function renderNow() {
 }
 
 /* ---------- charts ---------- */
-const ro = new ResizeObserver(() => { drawHeat(); drawRenew(); });
+const ro = new ResizeObserver(() => { safe(drawHeat); safe(drawRenew); });
 function tipAt(fig, html, x, y) {
   const tip = fig.querySelector('.tip'); tip.innerHTML = html; tip.style.opacity = 1;
   const W = fig.clientWidth, w = tip.offsetWidth; tip.style.left = Math.min(Math.max(0, x - w / 2), W - w) + 'px'; tip.style.top = Math.max(0, y - 44) + 'px';
@@ -380,16 +420,17 @@ function renderAll() {
   $('#lang').textContent = lang === 'he' ? 'English' : 'עברית';
   $('#notice').textContent = t('notice'); $('#notice').hidden = !demo;
   $('#foot').textContent = t('foot') + (MET.updated ? ` · ${MET.updated}` : '');
-  renderNow(); renderTiles(); renderLabels(); renderSources(); drawHeat(); drawRenew();
+  [renderNow, renderTiles, renderLabels, renderSources, drawHeat, drawRenew].forEach(safe);
 }
+function safe(fn) { try { fn(); } catch (e) { console.error('[CDM] render', fn.name, e); } }
 
 /* ---------- loading ---------- */
 async function runTile(d) {
   if (d.keyed) { S[d.id] = keyedState(d.keyed); return; }
   if (!S[d.id]) S[d.id] = { st: 'load' };
-  try { const r = await LOAD[d.id](); S[d.id] = { st: 'live', d: r, at: r.at }; }
+  try { const r = await Promise.race([LOAD[d.id](), new Promise((_, no) => setTimeout(() => no(new Error('timed out')), 45000))]); S[d.id] = { st: 'live', d: r, at: r.at }; }
   catch (e) { S[d.id] = { st: 'err', msg: String(e?.message || e) }; console.warn('[CDM]', d.id, e); }
-  if (!demo) { renderNow(); renderTiles(); renderSources(); if (d.id === 'hotdays') drawHeat(); if (d.id === 'renew') drawRenew(); }
+  if (!demo) { safe(renderNow); safe(renderTiles); safe(renderSources); if (d.id === 'hotdays') safe(drawHeat); if (d.id === 'renew') safe(drawRenew); }
 }
 async function loadKeyed() { try { KEYED = await getJSON('data/keyed.json?ts=' + Date.now(), 10000); } catch { KEYED = { sources: {} }; } }
 
@@ -422,7 +463,9 @@ async function boot() {
   const ds = shown();
   await Promise.all(ds.map(runTile));
   const direct = ds.filter(d => !d.keyed);
-  if (direct.length && direct.every(d => S[d.id]?.st === 'err')) useDemo();
+  // Example values are only for previews that can't reach the internet (e.g. the Claude artifact), never on the real site.
+  const realSite = /github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) || location.protocol === 'file:';
+  if (!realSite && direct.length && direct.every(d => S[d.id]?.st === 'err')) useDemo();
   renderAll();
   ro.observe($('#heatFig')); ro.observe($('#enFig'));
   if (!demo) setInterval(async () => { await loadKeyed(); await Promise.all(shown().filter(d => d.fast || d.keyed).map(runTile)); renderAll(); }, (CFG.refreshMinutes || 10) * 60000);
@@ -430,5 +473,5 @@ async function boot() {
 
 $('#lang').addEventListener('click', () => { lang = lang === 'he' ? 'en' : 'he'; try { localStorage.setItem('cdm-lang', lang); } catch { } renderAll(); });
 $('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; renderLabels(); });
-boot().catch(e => { console.error('[CDM] boot', e); document.querySelector('#tiles').innerHTML = `<p class="notice">Couldn't load config.json or data files (${esc(e.message)}). If you opened index.html straight from disk, run a local web server in this folder, e.g. <code>python3 -m http.server</code>, then open http://localhost:8000.</p>`; });
+boot().catch(e => { console.error('[CDM] boot', e); const local = location.protocol === 'file:'; document.querySelector('#tiles').innerHTML = `<p class="notice">Something went wrong while starting the dashboard (${esc(e.message)}). ${local ? 'You opened index.html straight from disk: run a local web server in this folder, e.g. <code>python3 -m http.server</code>, then open http://localhost:8000.' : 'Check that config.json and the data folder are in the site, then reload. The browser console (F12) has details.'}</p>`; });
 }

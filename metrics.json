@@ -1,0 +1,166 @@
+{
+  "_note": "Static layer of the dashboard. Edit freely: each metric has a headline figure, the data behind it, sources and fun facts. 'live' lists the live tiles that belong to this metric (ids from app.js). Text fields take {\"en\": ..., \"he\": ...}.",
+  "updated": "2026-12-03",
+  "metrics": [
+    {
+      "id": "heat",
+      "category": { "en": "Climate", "he": "אקלים" },
+      "title": { "en": "Heatwave days", "he": "ימי שרב" },
+      "headline": { "value": "49.7°C", "label": { "en": "Gilgal, August 2025: a new heat record in Israel's record-breaking heatwave", "he": "גלגל, אוגוסט 2025: שיא חום חדש בגל החום ששבר שיאים" } },
+      "data": { "en": "Israel, August 2025: an extreme heatwave broke records. Gilgal reached 49.7°C; Tel Aviv experienced \"extreme\" heat stress (33°C); new national minimum-temperature record: 37.1°C (Sedom).", "he": "ישראל, אוגוסט 2025: גל חום קיצוני שבר שיאים. בגלגל נמדדו 49.7°C; תל אביב חוותה עומס חום \"קיצוני\" (33°C); שיא ארצי חדש לטמפרטורת מינימום: 37.1°C (סדום)." },
+      "sources": [ { "name": "WMO / IMS heatwave summary", "url": "https://wmo.int/sites/default/files/2025-09/Heat%20Wave%20Summary%20Israel.pdf" } ],
+      "facts": [
+        { "en": "Israel's temperatures are rising faster than the global average. By century's end, inland areas could see temperature increases of up to 5°C compared to today!", "he": "הטמפרטורות בישראל עולות מהר יותר מהממוצע העולמי. עד סוף המאה, אזורי הפנים עלולים להתחמם בעד 5°C לעומת היום!", "source": "https://www.timesofisrael.com/weather-experts-predict-shattering-of-records-as-extreme-heatwave-hits-israel/" }
+      ],
+      "live": ["heatTrend", "weather", "ims"]
+    },
+    {
+      "id": "air",
+      "category": { "en": "Environment", "he": "סביבה" },
+      "title": { "en": "Air quality (factories too)", "he": "איכות אוויר (כולל מפעלים)" },
+      "headline": { "value": "17.2 μg/m³", "label": { "en": "Tel Aviv's average PM2.5 in 2020, 1,090th of all cities ranked worldwide", "he": "ממוצע PM2.5 בתל אביב ב-2020, מקום 1,090 מכל הערים שדורגו בעולם" } },
+      "data": { "en": "Tel Aviv PM2.5 annual average 17.2 μg/m³ in 2020 (Moderate). AQI typically 51–100. Worst months: September and December.", "he": "ממוצע שנתי של PM2.5 בתל אביב: 17.2 מק\"ג/מ\"ק ב-2020 (בינוני). מדד איכות האוויר בדרך כלל 51–100. החודשים הגרועים: ספטמבר ודצמבר." },
+      "sources": [ { "name": "IQAir: Tel Aviv", "url": "https://www.iqair.com/israel/tel-aviv" } ],
+      "facts": [
+        { "en": "Sitting in traffic jams exposes you to 140% MORE air pollution inside your car than outside! One hour daily in traffic = smoking 180 cigarettes per year. Roll down those windows? Think again.", "he": "בפקק, האוויר בתוך הרכב מזוהם ב-140% יותר מבחוץ! שעה ביום בפקקים = עישון 180 סיגריות בשנה. לפתוח חלון? תחשבו שוב.", "source": "https://inews.co.uk/essentials/lifestyle/cars/car-news/commuter-pollution-traffic-smoking-180-cigarettes-a-year-221763" },
+        { "en": "On 21 January 2025, Los Angeles had an Air Quality Index of 99, just short of \"unhealthy for sensitive groups\".", "he": "ב-21 בינואר 2025 מדד איכות האוויר בלוס אנג'לס הגיע ל-99, סף \"לא בריא לקבוצות רגישות\".", "source": "https://www.iqair.com/qa/newsroom/january-21-2025-los-angeles-among-most-polluted-cities-in-the-world" }
+      ],
+      "live": ["waqi", "airModel", "sviva"]
+    },
+    {
+      "id": "energy",
+      "category": { "en": "Energy", "he": "אנרגיה" },
+      "title": { "en": "Renewable electricity share", "he": "חלק החשמל מאנרגיה מתחדשת" },
+      "headline": { "value": "~17%", "label": { "en": "of Israel's electricity from renewables in 2025. Target: 30% by 2030. EU average: 48%", "he": "מהחשמל בישראל ממקורות מתחדשים ב-2025. היעד: 30% עד 2030. ממוצע האיחוד האירופי: 48%" } },
+      "data": { "en": "Israel 2025: ~17% renewable electricity share (solar/wind); target 30% by 2030; EU average 48%. Installed solar capacity 5.6–8 GW (2025).", "he": "ישראל 2025: כ-17% מהחשמל ממקורות מתחדשים (שמש ורוח); יעד של 30% עד 2030; ממוצע האיחוד האירופי 48%. הספק סולארי מותקן: 5.6–8 ג'יגה-ואט (2025)." },
+      "sources": [ { "name": "Our World in Data: share of electricity from renewables", "url": "https://ourworldindata.org/grapher/share-electricity-renewables" } ],
+      "facts": [
+        { "en": "In 2024, 48% of electricity in the European Union came from clean sources like wind and solar, compared to just 14% in Israel.", "he": "ב-2024, 48% מהחשמל באיחוד האירופי הגיע ממקורות נקיים כמו רוח ושמש, לעומת 14% בלבד בישראל.", "source": "https://www.calcalistech.com/ctechnews/article/2572qjusa" }
+      ],
+      "live": ["owid", "noga", "ember"]
+    },
+    {
+      "id": "transport",
+      "category": { "en": "Mobility", "he": "תחבורה" },
+      "title": { "en": "Public transport availability", "he": "זמינות תחבורה ציבורית" },
+      "headline": { "value": "~234,000", "label": { "en": "passengers a day on the Red Line light rail (mid-2025)", "he": "נוסעים ביום ברכבת הקלה, הקו האדום (אמצע 2025)" } },
+      "data": { "en": "Light Rail Red Line carries ~234,000 passengers/day (mid-2025). Metro project: 3 lines, 139 stations, 150 km planned. Free weekend buses operate Friday–Saturday.", "he": "הקו האדום מסיע כ-234,000 נוסעים ביום (אמצע 2025). פרויקט המטרו: 3 קווים, 139 תחנות, 150 ק\"מ מתוכננים. אוטובוסים חינם בסופי שבוע, שישי–שבת." },
+      "sources": [ { "name": "NTA: Tel Aviv Metro", "url": "https://www.nta.co.il/en/metro/" } ],
+      "facts": [
+        { "en": "Tel Aviv's Metro project is the largest infrastructure project in Israel's history, with an investment of over 150 billion NIS!", "he": "פרויקט המטרו של גוש דן הוא פרויקט התשתית הגדול בתולדות ישראל, בהשקעה של יותר מ-150 מיליארד ש\"ח!", "source": "https://www.nta.co.il/en/metro/" },
+        { "en": "London went from 30 zero-emission buses in 2016 to over 2,000 in 2025, the largest zero-emission bus fleet in Western Europe. TfL estimates this will save 5 million tonnes of carbon over two decades.", "he": "בלונדון היו 30 אוטובוסים אפס-פליטות ב-2016 ויותר מ-2,000 ב-2025, הצי הגדול במערב אירופה. לפי TfL זה יחסוך 5 מיליון טונות פחמן בעשרים שנה.", "source": "https://tfl.gov.uk/info-for/media/press-releases/2025/june/london-hits-a-new-green-milestone-as-more-than-2-000-zero-emission-buses-now-on-capital-s-roads" }
+      ],
+      "live": ["buses"]
+    },
+    {
+      "id": "walk",
+      "category": { "en": "Mobility", "he": "תחבורה" },
+      "title": { "en": "Walkability", "he": "הליכתיות" },
+      "headline": { "value": "15 min", "label": { "en": "Tel Aviv may be the only Israeli city with the scale to become a '15-minute city'", "he": "ייתכן שתל אביב היא העיר הישראלית היחידה בקנה מידה שמאפשר 'עיר של 15 דקות'" } },
+      "data": { "en": "Research suggests Tel Aviv is the only Israeli city with the scale to potentially achieve a '15-minute city', where every resident can reach basic services within a 15-minute walk or bike ride. Green View Index 17.5%.", "he": "מחקרים מראים שתל אביב היא העיר הישראלית היחידה בקנה מידה שמאפשר 'עיר של 15 דקות', שבה כל תושב מגיע לשירותים הבסיסיים תוך 15 דקות הליכה או רכיבה. מדד הנוף הירוק: 17.5%." },
+      "sources": [ { "name": "MIT Treepedia: Tel Aviv", "url": "https://senseable.mit.edu/treepedia/cities/tel%20aviv" }, { "name": "Times of Israel: the 15-minute city", "url": "https://www.timesofisrael.com/" } ],
+      "facts": [
+        { "en": "Johannesburg and Durban have a Green View Index of 23.6% and 23.7%, greener than New York City (13.5%), London (12.7%), and nearly three times greener than Paris (8.8%).", "he": "ביוהנסבורג ובדרבן מדד הנוף הירוק הוא 23.6% ו-23.7%, ירוקות יותר מניו יורק (13.5%) ולונדון (12.7%), וכמעט פי שלושה מפריז (8.8%).", "source": "https://senseable.mit.edu/treepedia" }
+      ],
+      "live": ["bikes"]
+    },
+    {
+      "id": "trees",
+      "category": { "en": "Climate / Environment", "he": "אקלים / סביבה" },
+      "title": { "en": "Tree canopy cooling: green lungs", "he": "צל עצים: הריאות הירוקות" },
+      "headline": { "value": "17.5%", "label": { "en": "Tel Aviv's Green View Index: the share of greenery visible at street level", "he": "מדד הנוף הירוק של תל אביב: שיעור הצמחייה הנראית מגובה הרחוב" } },
+      "data": { "en": "Tel Aviv: 17.5% Green View Index (percentage of greenery visible at street level, measured from Google Street View imagery).", "he": "תל אביב: מדד נוף ירוק של 17.5% (שיעור הצמחייה הנראית מהרחוב, לפי תמונות Google Street View)." },
+      "sources": [ { "name": "MIT Treepedia: Tel Aviv", "url": "https://senseable.mit.edu/treepedia/cities/tel%20aviv" } ],
+      "facts": [
+        { "en": "A 2025 study found that increasing tree cover to 30% in European cities could have saved 1.16 million lives from heat between 2000 and 2019. A single mature tree provides cooling equal to 10 air conditioners running 20 hours a day!", "he": "מחקר מ-2025 מצא שהגדלת כיסוי העצים ל-30% בערי אירופה הייתה יכולה להציל 1.16 מיליון בני אדם ממוות מחום בין 2000 ל-2019. עץ בוגר אחד מקרר כמו 10 מזגנים שפועלים 20 שעות ביממה!", "source": "https://www.euronews.com/2025/05/02/planting-more-trees-in-cities-could-have-saved-11-million-lives-in-two-decades-study-sugge" },
+        { "en": "Singapore tops the world's Green View Index at 29.3%, almost double Tel Aviv's 17.5%! Yet Tel Aviv ranks higher than New York (13.5%) and Paris (8.8%), proving that even arid Mediterranean cities can be green.", "he": "סינגפור מובילה בעולם במדד הנוף הירוק עם 29.3%, כמעט כפול מתל אביב (17.5%)! ובכל זאת תל אביב ירוקה יותר מניו יורק (13.5%) ומפריז (8.8%), הוכחה שגם עיר ים-תיכונית יבשה יכולה להיות ירוקה.", "source": "https://senseable.mit.edu/treepedia" }
+      ],
+      "live": ["nature"]
+    },
+    {
+      "id": "sea",
+      "category": { "en": "Environment", "he": "סביבה" },
+      "title": { "en": "Sea water quality", "he": "איכות מי הים" },
+      "headline": { "value": "3–7%", "label": { "en": "of Tel Aviv beach samples exceeded fecal-bacteria limits", "he": "מדגימות המים בחופי תל אביב חרגו מתקן החיידקים הצואתיים" } },
+      "data": { "en": "Tel Aviv beaches: 3–7% of samples exceeded fecal-bacteria limits. Gordon/Geula 3%, Tel Baruch North 7% (2023).", "he": "חופי תל אביב: 3–7% מהדגימות חרגו מהתקן לחיידקים צואתיים. גורדון/גאולה 3%, תל ברוך צפון 7% (2023)." },
+      "sources": [ { "name": "Ynetnews", "url": "https://www.ynetnews.com/health_science/article/sjj6lhmsll" } ],
+      "facts": [
+        { "en": "Israel's Ministry of Health runs a beach water-quality map updated every 4 hours! Check before you swim: red circle = stay out of the water. In 2024, beaches were closed for 648 cumulative days due to contamination.", "he": "משרד הבריאות מפעיל מפה של איכות מי הים שמתעדכנת כל 4 שעות! בדקו לפני שאתם נכנסים למים: עיגול אדום = לא נכנסים. ב-2024 נסגרו חופים ל-648 ימים מצטברים בגלל זיהום.", "source": "https://www.gov.il/en/pages/clean-shores-map" }
+      ],
+      "live": []
+    },
+    {
+      "id": "micro",
+      "category": { "en": "Environment", "he": "סביבה" },
+      "title": { "en": "Microplastics on beaches", "he": "מיקרופלסטיק בחופים" },
+      "headline": { "value": "4×", "label": { "en": "more microplastic on Tel Aviv and Hadera beaches than others, near river estuaries", "he": "יותר מיקרופלסטיק בחופי תל אביב וחדרה מאשר בחופים אחרים, ליד שפכי הנחלים" } },
+      "data": { "en": "Israel's coast: over 2 million tons of microplastics. Tel Aviv and Hadera beaches are 4× more polluted than others (near river estuaries).", "he": "חופי ישראל: יותר מ-2 מיליון טונות מיקרופלסטיק. חופי תל אביב וחדרה מזוהמים פי 4 מאחרים (ליד שפכי הנחלים)." },
+      "sources": [ { "name": "Tel Aviv University", "url": "https://english.tau.ac.il/two_tons_microplastic" } ],
+      "facts": [
+        { "en": "Most plastic on Israel's beaches comes from land-based food packaging and single-use products, not fishing nets! Changing habits can help.", "he": "רוב הפלסטיק בחופי ישראל מגיע מאריזות מזון ומוצרים חד-פעמיים מהיבשה, לא מרשתות דייגים! שינוי הרגלים יכול לעזור.", "source": "https://www.timesofisrael.com/more-than-2-million-tons-of-microplastics-pollute-israels-coast-say-researchers/" },
+        { "en": "In US states with plastic bag bans, plastic bags found in shoreline cleanups dropped by 25–47% compared to areas without such policies.", "he": "במדינות בארה\"ב שאסרו על שקיות פלסטיק, מספר השקיות שנאספו בניקוי חופים ירד ב-25%–47% לעומת אזורים בלי איסור.", "source": "https://www.udel.edu/udaily/2025/june/plastic-bag-bans-fees-shoreline-pollution-cleanup-beach-lake-river-policy/" }
+      ],
+      "live": []
+    },
+    {
+      "id": "water",
+      "category": { "en": "Water", "he": "מים" },
+      "title": { "en": "Tap water quality", "he": "איכות מי הברז" },
+      "headline": { "value": "60%+", "label": { "en": "of Israel's drinking water comes from desalination; 100% of people have safe access", "he": "ממי השתייה בישראל מגיעים מהתפלה; ל-100% מהאוכלוסייה יש גישה למים בטוחים" } },
+      "data": { "en": "Israel: 100% of the population has access to safe drinking water; 60%+ from desalination; standard of 0 coliform per 100 ml.", "he": "ישראל: ל-100% מהאוכלוסייה גישה למי שתייה בטוחים; יותר מ-60% מהתפלה; תקן של 0 חיידקי קוליפורם ל-100 מ\"ל." },
+      "sources": [ { "name": "UNECE: Israel summary report", "url": "https://unece.org/sites/default/files/2022-04/Israel_summary_report_5th_cycle_18Apr22_ENG.pdf" } ],
+      "facts": [
+        { "en": "It takes 3 times more water to produce a plastic water bottle than the water it holds: a 1-liter bottle needs up to 3 liters to make. Bottled water uses up to 2,000 times more energy than tap water.", "he": "לייצור בקבוק מים מפלסטיק נדרשים פי 3 יותר מים ממה שהוא מכיל: בקבוק של ליטר דורש עד 3 ליטרים. מים בבקבוק צורכים עד פי 2,000 יותר אנרגיה ממי ברז.", "source": "https://pacinst.org/press_center/press_releases/bottled_water_0209.html" }
+      ],
+      "live": []
+    },
+    {
+      "id": "solar",
+      "category": { "en": "Energy", "he": "אנרגיה" },
+      "title": { "en": "Rooftop solar", "he": "סולארי על הגגות" },
+      "headline": { "value": "5 kW", "label": { "en": "minimum rooftop PV now required on new homes (law of December 2025)", "he": "מערכת סולארית מינימלית שנדרשת כעת על בתים חדשים (חוק מדצמבר 2025)" } },
+      "data": { "en": "New law (December 2025): mandatory PV on new buildings, 5 kW minimum for homes.", "he": "חוק חדש (דצמבר 2025): חובת מערכת סולארית במבנים חדשים, מינימום 5 קילוואט לבתים." },
+      "sources": [ { "name": "Globes", "url": "https://en.globes.co.il/en/article-Rooftop-solar-panels-become-mandatory-on-new-houses-1001528846" } ],
+      "facts": [
+        { "en": "Israel mandated solar water heaters on all new homes in 1980, the first country in the world to do so! Today over 90% of Israeli homes use them, saving 2 million barrels of oil a year.", "he": "ישראל חייבה דודי שמש בכל בית חדש כבר ב-1980, המדינה הראשונה בעולם! היום יותר מ-90% מהבתים משתמשים בהם וחוסכים 2 מיליון חביות נפט בשנה.", "source": "https://en.wikipedia.org/wiki/Solar_power_in_Israel" },
+        { "en": "In March 2025, clean energy produced more than half of all US electricity for the first time in history.", "he": "במרץ 2025, לראשונה בהיסטוריה, אנרגיה נקייה ייצרה יותר ממחצית החשמל בארה\"ב.", "source": "https://www.dogood.energy/insights/clean-energy-leads-2025-whats-next" }
+      ],
+      "live": []
+    },
+    {
+      "id": "waste",
+      "category": { "en": "Waste", "he": "פסולת" },
+      "title": { "en": "Recycling rate", "he": "שיעור מיחזור" },
+      "headline": { "value": "80%", "label": { "en": "of Israel's municipal waste goes to landfill, the highest share in the OECD", "he": "מהפסולת העירונית בישראל מוטמנת, השיעור הגבוה ב-OECD" } },
+      "data": { "en": "Israel produces up to 650 kg of municipal waste per person a year; 524 kg of it is landfilled (80%), the highest landfill share of all nations analysed. Recycling rate 24% (2022). Target: reduce landfilling to 20% by 2030.", "he": "בישראל נוצרים עד 650 ק\"ג פסולת עירונית לנפש בשנה; 524 ק\"ג מהם מוטמנים (80%), השיעור הגבוה מכל המדינות שנבדקו. שיעור מיחזור 24% (2022). היעד: הטמנה של 20% בלבד עד 2030." },
+      "sources": [ { "name": "Sensoneo Global Waste Index 2025", "url": "https://www.sensoneo.com/global-waste-index/2025/" }, { "name": "Waste strategy 2030 (gov.il)", "url": "https://www.gov.il/he/pages/waste_strategy_2030_circular_economy_2050" } ],
+      "facts": [
+        { "en": "Japan produces only 326 kg of waste per person a year, almost half of Israel's 650 kg! South Korea recycles and composts 52–60% of municipal waste, a global leader.", "he": "ביפן נוצרים רק 326 ק\"ג פסולת לנפש בשנה, כמעט חצי מ-650 הק\"ג בישראל! דרום קוריאה ממחזרת ומקמפסטת 52%–60% מהפסולת העירונית, מובילה עולמית.", "source": "https://www.sensoneo.com/global-waste-index/2025/" }
+      ],
+      "live": ["cbs"]
+    },
+    {
+      "id": "fashion",
+      "category": { "en": "Fashion", "he": "אופנה" },
+      "title": { "en": "Fast-fashion waste", "he": "פסולת אופנה מהירה" },
+      "headline": { "value": "~92M t", "label": { "en": "of textile waste a year worldwide; ~11 kg per person discarded in the EU", "he": "פסולת טקסטיל בשנה בעולם; כ-11 ק\"ג לאדם נזרקים באיחוד האירופי" } },
+      "data": { "en": "~92 million tonnes of textile waste globally each year; ~11 kg per person discarded in the EU. No specific Tel Aviv data available.", "he": "כ-92 מיליון טונות פסולת טקסטיל בעולם בכל שנה; כ-11 ק\"ג לאדם נזרקים באיחוד האירופי. אין נתונים ספציפיים לתל אביב." },
+      "sources": [ { "name": "Sustainable Atlas", "url": "https://sustainableatlas.org/post/data-story-global-textile-waste-flows-recycling-rates-fast-fashion-impact-1758" } ],
+      "facts": [
+        { "en": "Every second, a garbage truck's worth of clothing is burned or landfilled. Wear each piece just 10 more times and you cut its carbon footprint by 14%!", "he": "בכל שנייה, משאית זבל מלאה בבגדים נשרפת או מוטמנת. לבשו כל פריט עוד 10 פעמים, וטביעת הפחמן שלו תרד ב-14%!", "source": "https://news.un.org/en/story/2025/03/1161636" },
+        { "en": "Ghana, one of the top destinations for discarded fast fashion, receives 15 million pieces of used clothing each week.", "he": "גאנה, אחד היעדים המרכזיים של בגדי אופנה מהירה זרוקים, מקבלת 15 מיליון פריטי לבוש משומשים בכל שבוע.", "source": "https://time.com/7307662/ghana-africa-fast-fashion-waste-pollution/" }
+      ],
+      "live": []
+    },
+    {
+      "id": "farm",
+      "category": { "en": "Food", "he": "מזון" },
+      "title": { "en": "Urban farm output", "he": "תפוקת חקלאות עירונית" },
+      "headline": { "value": "10,000", "label": { "en": "heads of leafy greens a month from one rooftop farm on Dizengoff Center (2017)", "he": "ראשי חסה וירוקים בחודש מחווה אחת על גג דיזנגוף סנטר (2017)" } },
+      "data": { "en": "Dizengoff Center rooftop farm (750 m², 2 greenhouses) grows 10,000 heads of leafy greens a month year-round with hydroponics; 17 types of vegetables and herbs; supplies 15+ local restaurants (2017).", "he": "החווה על גג דיזנגוף סנטר (750 מ\"ר, 2 חממות) מגדלת 10,000 ראשי ירוקים בחודש כל השנה בהידרופוניקה; 17 סוגי ירקות ותבלינים; מספקת ליותר מ-15 מסעדות (2017)." },
+      "sources": [ { "name": "HortiDaily", "url": "https://www.hortidaily.com/article/6031456/rooftop-farm-takes-over-israel-s-oldest-mall/" } ],
+      "facts": [],
+      "live": []
+    }
+  ]
+}

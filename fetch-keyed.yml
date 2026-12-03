@@ -1,0 +1,31 @@
+name: Fetch keyed sources
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 minutes (GitHub may delay scheduled runs)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: fetch-keyed
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch IMS, Ministry of Environment, Noga and Ember
+        env:
+          IMS_TOKEN: ${{ secrets.IMS_TOKEN }}
+          SVIVA_TOKEN: ${{ secrets.SVIVA_TOKEN }}
+          NOGA_KEY: ${{ secrets.NOGA_KEY }}
+          EMBER_KEY: ${{ secrets.EMBER_KEY }}
+        run: node scripts/fetch-keyed.mjs
+      - name: Commit data/keyed.json if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/keyed.json
+          git diff --cached --quiet || (git commit -m "Update keyed data" && git push)
