@@ -16,7 +16,7 @@
   "refreshMinutes": 10,
   "defaultLanguage": "en",
   "heat": {
-    "hotDayThresholdC": 33,
+    "hotDayThresholdC": 32,
     "trendStartYear": 1985,
     "showCurrentYear": false,
     "fillGapsWithModel": false,
