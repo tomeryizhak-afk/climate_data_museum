@@ -2,7 +2,7 @@
    Reads config.json, data/metrics.json (static layer) and data/keyed.json (written by the GitHub Action),
    then calls the browser-safe live sources directly. No build step, no libraries. */
 {
-const VERSION = '2026-12-03b';
+const VERSION = '2026-12-03c';
 console.info('[CDM] dashboard version ' + VERSION);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -214,16 +214,18 @@ const LOAD = {
     return heatFrom(times, d.tmax, d.end);
   },
   async renew() {
-    let R = cache.get('owid', 24 * 36e5);   // yearly data: fetch at most daily
+    let R = cache.get('owid-v2', 24 * 36e5);   // yearly data: fetch at most daily
     if (!R) {
-      const base = 'https://ourworldindata.org/grapher/share-electricity-renewables.csv?useColumnShortNames=true';
-      // Ask for just Israel and the EU (a few KB) and fall back to the full file (all countries) if that fails.
-      let txt; try { txt = await getText(base + '&csvType=filtered&country=ISR~OWID_EU27', 15000); } catch { txt = await getText(base, 30000); }
-      const rows = csv(txt); const h = rows.shift(); const vi = h.length - 1, yi = h.findIndex(x => /year/i.test(x)), ei = h.findIndex(x => /entity/i.test(x));
-      const pick = name => rows.filter(r => r[ei] === name).map(r => ({ y: +r[yi], v: +r[vi] })).filter(p => !isNaN(p.v));
+      // The full CSV (all countries, every year). Tomer verified it loads in the browser; it's cached for a day.
+      const txt = await getText('https://ourworldindata.org/grapher/share-electricity-renewables.csv?useColumnShortNames=true', 30000);
+      const rows = csv(txt).filter(r => r.length > 2); const h = rows.shift().map(x => x.trim());
+      const yi = h.findIndex(x => /^year$/i.test(x)), ei = h.findIndex(x => /^entity$/i.test(x));
+      let vi = h.findIndex(x => /renew/i.test(x)); if (vi < 0) vi = h.length - 1;
+      const num = x => (x == null || String(x).trim() === '') ? NaN : Number(x);   // empty cell = missing, not 0
+      const pick = name => rows.filter(r => r[ei] === name).map(r => ({ y: num(r[yi]), v: num(r[vi]) })).filter(p => isFinite(p.y) && isFinite(p.v)).sort((a, b) => a.y - b.y);
       R = { il: pick('Israel'), eu: pick(CFG.owid.compareEntity || 'European Union (27)') };
-      if (!R.il.length) throw new Error('no Israel rows');
-      cache.set('owid', R);
+      if (R.il.length < 3) throw new Error(`unexpected OWID format (columns: ${h.join(', ')})`);
+      cache.set('owid-v2', R);
     }
     const { il, eu } = R;
     series.renew = { il, eu };
