@@ -11,6 +11,7 @@ English and Hebrew (toggle in the top corner).
 | `data/metrics.json` | The static layer: headline figure, data, sources and fun facts per metric, in English and Hebrew. Edit freely |
 | `data/keyed.json` | Written by the GitHub Action for the sources that need private keys. Don't edit by hand |
 | `scripts/fetch-keyed.mjs` + `.github/workflows/fetch-keyed.yml` | Scheduled job (every 30 min) for IMS, Ministry of Environmental Protection, Noga and Ember |
+| `scripts/fetch-station.mjs` + `.github/workflows/fetch-station.yml` | Daily job: Bet Dagan station max temperatures from Meteostat (no key) → `data/station-daily.json`, used for the hot-days chart. Until it has run, the chart falls back to the Open-Meteo ERA5-Land model (~9 km) |
 
 ## Run it locally
 Browsers block `fetch()` of local JSON from `file://`, so serve the folder:

@@ -2,7 +2,7 @@
    Reads config.json, data/metrics.json (static layer) and data/keyed.json (written by the GitHub Action),
    then calls the browser-safe live sources directly. No build step, no libraries. */
 {
-const VERSION = '2026-12-03e';
+const VERSION = '2026-12-03f';
 console.info('[CDM] dashboard version ' + VERSION);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -19,9 +19,9 @@ const T = {
     howH: 'How to switch on IMS, Ministry of Environment, Noga and Ember',
     howB: '<p>These four need private keys, so the browser never sees them. A scheduled GitHub Action (<code>.github/workflows/fetch-keyed.yml</code>) fetches them every 30 minutes and writes <code>data/keyed.json</code>, which this page reads.</p><ol><li>Get the key: IMS (ims.gov.il/en/ObservationDataAPI), Ministry of Environmental Protection air API (air.sviva.gov.il, on request), Noga (apim-portal.noga-iso.co.il), Ember (api.ember-energy.org).</li><li>In the GitHub repository: Settings → Secrets and variables → Actions → New secret, named <code>IMS_TOKEN</code>, <code>SVIVA_TOKEN</code>, <code>NOGA_KEY</code> or <code>EMBER_KEY</code>.</li><li>For the Ministry, put a station ID in <code>config.json</code> under keyed.sviva.station; for Noga, paste the Production Mix endpoint under keyed.noga.url.</li><li>Run the workflow once from the Actions tab. The tile switches from "waiting for key" to live.</li></ol>',
     all: 'All', live: 'Live', stale: 'Station last reported at', updated: 'updated', wait: 'Waiting for key', err: "Couldn't load", load: 'Loading…', off: 'Not set up', demo: 'Example value',
-    ready: 'Ready, not configured', source: 'Source',
+    ready: 'Ready, not configured', dailyJob: 'Waiting for the daily GitHub job', source: 'Source',
     notice: 'This preview can\'t call outside data sources, so the live tiles and charts show example values (marked "Example value"). Open the site from GitHub Pages or a local web server to see real live data.',
-    noData: 'No data yet', hotDays: n => `${n} hot days`, soFar: 'so far', lastBar: 'The lighter last bar is this year so far.', thresholdSub: (th, a, b) => `Days with a high of ${th}°C or more, ${a}–${b}. Open-Meteo historical weather (ERA5).`,
+    noData: 'No data yet', hotDays: n => `${n} hot days`, soFar: 'so far', lastBar: 'The lighter last bar is this year so far.', thresholdSub: (th, a, b, m) => `Days with a high of ${th}°C or more, ${a}–${b}. ${m.kind === 'station' ? `Measured at the ${m.name} weather station (${m.source}).` : `Modelled for Tel Aviv by ${m.name || 'ERA5'} (${m.source || 'Open-Meteo'}); station data will replace it once the daily job runs.`}`, gapNote: 'Pale bars mark years with missing days.', gapTip: n => `only ${n} days recorded`,
     // tiles
     weather: 'Temperature now', weatherSub: (f, h) => `Feels like ${f}°C · today's high ${h}°C`,
     waqi: 'Air quality index (stations)', waqiSub: (lvl, pm, st) => `${lvl}${pm != null ? ` · PM2.5 index ${pm}` : ''} · ${st}`,
@@ -50,9 +50,9 @@ const T = {
     howH: 'איך מפעילים את השירות המטאורולוגי, המשרד להגנת הסביבה, נגה ו-Ember',
     howB: '<p>ארבעת המקורות האלה דורשים מפתחות פרטיים, ולכן הדפדפן לא רואה אותם. פעולת GitHub מתוזמנת (<code>.github/workflows/fetch-keyed.yml</code>) מושכת אותם כל 30 דקות וכותבת את <code>data/keyed.json</code>, שהדף קורא.</p><ol><li>משיגים מפתח: השירות המטאורולוגי (ims.gov.il/en/ObservationDataAPI), ה-API של איכות האוויר במשרד להגנת הסביבה (air.sviva.gov.il, לפי בקשה), נגה (apim-portal.noga-iso.co.il), Ember (api.ember-energy.org).</li><li>במאגר ב-GitHub: Settings ← Secrets and variables ← Actions ← New secret, בשם <code>IMS_TOKEN</code>, <code>SVIVA_TOKEN</code>, <code>NOGA_KEY</code> או <code>EMBER_KEY</code>.</li><li>למשרד להגנת הסביבה, מזינים מספר תחנה ב-<code>config.json</code> תחת keyed.sviva.station; לנגה, מדביקים את כתובת Production Mix תחת keyed.noga.url.</li><li>מריצים את ה-workflow פעם אחת מלשונית Actions. האריח יעבור מ"ממתין למפתח" לנתון חי.</li></ol>',
     all: 'הכול', live: 'חי', stale: 'עדכון אחרון מהתחנה:', updated: 'עודכן', wait: 'ממתין למפתח', err: 'הטעינה נכשלה', load: 'טוען…', off: 'לא הוגדר', demo: 'ערך לדוגמה',
-    ready: 'מוכן, לא הוגדר', source: 'מקור',
+    ready: 'מוכן, לא הוגדר', dailyJob: 'ממתין לעבודה היומית ב-GitHub', source: 'מקור',
     notice: 'התצוגה המקדימה הזאת לא יכולה לפנות למקורות מידע חיצוניים, ולכן האריחים והגרפים מציגים ערכים לדוגמה (מסומנים "ערך לדוגמה"). פתחו את האתר מ-GitHub Pages או משרת מקומי כדי לראות נתונים חיים.',
-    noData: 'אין עדיין נתונים', hotDays: n => `${n} ימים חמים`, soFar: 'עד כה', lastBar: 'העמודה הבהירה האחרונה היא השנה עד כה.', thresholdSub: (th, a, b) => `ימים שבהם הטמפרטורה המרבית הגיעה ל-\u2066${th}°C\u2069 ומעלה, \u2066${a}–${b}\u2069. נתוני מזג אוויר היסטוריים של Open-Meteo (ERA5).`,
+    noData: 'אין עדיין נתונים', hotDays: n => `${n} ימים חמים`, soFar: 'עד כה', lastBar: 'העמודה הבהירה האחרונה היא השנה עד כה.', thresholdSub: (th, a, b, m) => `ימים שבהם הטמפרטורה המרבית הגיעה ל-\u2066${th}°C\u2069 ומעלה, \u2066${a}–${b}\u2069. ${m.kind === 'station' ? `נמדד בתחנה המטאורולוגית ${m.name} (${m.source}).` : `לפי מודל ${m.name || 'ERA5'} לתל אביב (${m.source || 'Open-Meteo'}); נתוני תחנה יחליפו אותו כשהעבודה היומית תרוץ.`}`, gapNote: 'עמודות בהירות מסמנות שנים עם ימים חסרים.', gapTip: n => `נרשמו רק ${n} ימים`,
     weather: 'הטמפרטורה עכשיו', weatherSub: (f, h) => `מורגשת ${f}°C · המרבית היום ${h}°C`,
     waqi: 'מדד איכות האוויר (תחנות)', waqiSub: (lvl, pm, st) => `${lvl}${pm != null ? ` · מדד PM2.5 ${pm}` : ''} · ${st}`,
     airModel: 'חלקיקים עדינים PM2.5 (מודל)', airModelSub: (p10, no2, eu) => `PM10 ${p10} · NO₂ ${no2} מק"ג/מ"ק · מדד אירופי ${eu}`,
@@ -115,6 +115,7 @@ const SRC = {
   stride: { name: 'Hasadna Open Bus Stride', url: 'https://open-bus-stride-api.hasadna.org.il/docs', lic: 'Ministry of Transport open data via Hasadna' },
   citybikes: { name: 'CityBikes', url: 'https://citybik.es/', lic: 'CityBikes API' },
   gbif: { name: 'GBIF', url: 'https://www.gbif.org/', lic: 'CC0 / CC BY per dataset' },
+  meteostat: { name: 'Meteostat (station data)', url: 'https://meteostat.net/', lic: 'CC BY-NC 4.0; data from NOAA, DWD and national services' },
   ims: { name: 'Israel Meteorological Service', url: 'https://ims.gov.il/en/ObservationDataAPI', lic: 'IMS terms of use' },
   sviva: { name: 'Ministry of Environmental Protection (air.sviva.gov.il)', url: 'https://air.sviva.gov.il/', lic: 'Gov.il terms' },
   noga: { name: 'Noga ISO', url: 'https://apim-portal.noga-iso.co.il/', lic: 'Noga terms' },
@@ -202,14 +203,28 @@ const LOAD = {
     return { n: r.facets?.[0]?.counts?.length ?? 0, obs: r.count, days, at: Date.now() };
   },
   async hotdays() {
-    const { lat, lon } = CFG.location, th = CFG.heat.hotDayThresholdC, y0 = CFG.heat.trendStartYear;
-    const end = dayStr(new Date(Date.now() - 6 * 864e5)), key = `archive-${lat}-${lon}-${y0}`;
+    const H = CFG.heat, { lat, lon } = CFG.location, y0 = H.trendStartYear;
+    // 1) Real station data (written daily by the GitHub Action). 2) Fallback: Open-Meteo reanalysis model.
+    try {
+      const st = await getJSON('data/station-daily.json?d=' + dayStr(new Date()), 15000);
+      if (st?.tmax?.length > 3650 && st.start) {
+        series.heatMeta = { kind: 'station', name: L({ en: st.name || H.station?.name, he: H.station?.name_he || st.name }), source: st.source || 'Meteostat' };
+        const s0 = new Date(st.start + 'T12:00:00Z').getTime();
+        const times = st.tmax.map((_, i) => new Date(s0 + i * 864e5).toISOString().slice(0, 10));
+        const keep = times.map((d, i) => +d.slice(0, 4) >= y0 ? i : -1).filter(i => i >= 0);
+        let last = keep.length - 1; while (last > 0 && st.tmax[keep[last]] == null) last--;
+        return heatFrom(keep.map(i => times[i]).slice(0, last + 1), keep.map(i => st.tmax[i]).slice(0, last + 1), times[keep[last]]);
+      }
+    } catch (e) { console.info('[CDM] hot days: no station file yet, using the model fallback'); }
+    const model = H.fallbackModel || 'era5_land';
+    const end = dayStr(new Date(Date.now() - 6 * 864e5)), key = `archive-${model}-${lat}-${lon}-${y0}`;
     let d = cache.get(key, 24 * 36e5);   // 40 years of daily data changes once a day: fetch it at most daily
     if (!d) {
-      const r = await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${y0}-01-01&end_date=${end}&daily=temperature_2m_max&timezone=${encodeURIComponent(tz())}`, 30000);
+      const r = await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${y0}-01-01&end_date=${end}&daily=temperature_2m_max&models=${encodeURIComponent(model)}&timezone=${encodeURIComponent(tz())}`, 30000);
       d = { start: r.daily.time[0], tmax: r.daily.temperature_2m_max, end: r.daily.time[r.daily.time.length - 1] };
       cache.set(key, d);
     }
+    series.heatMeta = { kind: 'model', name: model === 'era5_land' ? 'ERA5-Land (~9 km)' : model, source: 'Open-Meteo' };
     const s0 = new Date(d.start + 'T12:00:00Z').getTime();
     const times = d.tmax.map((_, i) => new Date(s0 + i * 864e5).toISOString().slice(0, 10));
     return heatFrom(times, d.tmax, d.end);
@@ -245,17 +260,19 @@ const LOAD = {
 };
 
 function heatFrom(times, tmax, end) {
-  const th = CFG.heat.hotDayThresholdC, byY = {}, md = end.slice(5);
-  const sameStretch = {};
+  const th = CFG.heat.hotDayThresholdC, byY = {}, cov = {}, md = end.slice(5);
+  const sameStretch = {}, stretchCov = {};
   times.forEach((d, i) => {
-    const y = +d.slice(0, 4), v = tmax[i]; if (v == null) return;
-    byY[y] = (byY[y] || 0) + (v >= th ? 1 : 0);
-    if (d.slice(5) <= md) sameStretch[y] = (sameStretch[y] || 0) + (v >= th ? 1 : 0);
+    const y = +d.slice(0, 4), v = tmax[i]; if (v == null || !isFinite(v)) return;
+    byY[y] = (byY[y] || 0) + (v >= th ? 1 : 0); cov[y] = (cov[y] || 0) + 1;
+    if (d.slice(5) <= md) { sameStretch[y] = (sameStretch[y] || 0) + (v >= th ? 1 : 0); stretchCov[y] = (stretchCov[y] || 0) + 1; }
   });
   const years = Object.keys(byY).map(Number).sort((a, b) => a - b), cur = +end.slice(0, 4);
-  series.heat = years.map(y => ({ y, n: byY[y], partial: y === cur }));
-  const base = years.filter(y => y < years[0] + 10);
-  const avg = base.reduce((s, y) => s + (sameStretch[y] || 0), 0) / base.length;
+  // A past year with under 90% of its days recorded would undercount: mark it as incomplete.
+  series.heat = years.map(y => ({ y, n: byY[y], partial: y === cur, gap: y !== cur && cov[y] < 329, days: cov[y] }));
+  const full = years.filter(y => y !== cur && cov[y] >= 329);
+  const base = full.slice(0, 10);
+  const avg = base.length ? base.reduce((s, y) => s + (sameStretch[y] || 0), 0) / base.length : null;
   return { n: byY[cur] ?? 0, y: cur, end, avg, a: base[0], b: base[base.length - 1], at: Date.now() };
 }
 
@@ -293,7 +310,7 @@ function viewRaw(id) {
       case 'buses': val = fmt(d.n); sub = t('busesSub', timeStr(d.at)) + (d.national ? ` · ${t('national', fmt(d.national))}` : ''); break;
       case 'bikes': val = fmt(d.n); sub = t('bikesSub', fmt(d.stations), d.eb ? fmt(d.eb) : 0); break;
       case 'nature': val = fmt(d.n); sub = t('natureSub', fmt(d.obs), fmt(d.days)); break;
-      case 'hotdays': val = fmt(d.n); sub = t('hotSub', CFG.heat.hotDayThresholdC, d.y, dateStr(d.end), fmt(d.avg, 1), d.a, d.b); break;
+      case 'hotdays': val = fmt(d.n); sub = d.avg == null ? '' : t('hotSub', CFG.heat.hotDayThresholdC, d.y, dateStr(d.end), fmt(d.avg, 1), d.a, d.b); break;
       case 'renew': val = `${fmt(d.v, 1)}%`; sub = t('renewSub', d.y, d.eu != null ? fmt(d.eu, 1) : null); break;
       case 'ims': { const v = d.values || {}; val = `${fmt(v.TD, 1)}°C`; sub = t('imsSub', esc(d.stationName || CFG.keyed.ims.stationName), v.RH != null ? fmt(v.RH) : null); break; }
       case 'sviva': { const v = d.values || {}; val = `${fmt(v['PM2.5'] ?? v.PM25, 1)} μg/m³`; sub = esc([d.stationName, ...Object.entries(v).filter(([k]) => !/PM2\.?5/.test(k)).slice(0, 3).map(([k, x]) => `${k} ${fmt(x, 1)}`)].filter(Boolean).join(' · ')); break; }
@@ -314,9 +331,10 @@ function statusHtml(id) {
   const msg = s.st === 'err' ? `${t('err')}: ${s.msg || ''}` : '';
   return `<span class="st ${stale ? 'demo' : s.st}" title="${esc(msg)}">${esc(txt)}</span>`;
 }
+const srcOf = d => d.id === 'hotdays' && series.heatMeta?.kind === 'station' ? SRC.meteostat : SRC[d.src];
 function renderTiles() {
   $('#tiles').innerHTML = shown().map(d => {
-    const v = view(d.id), src = SRC[d.src];
+    const v = view(d.id), src = srcOf(d);
     return `<article class="tile" id="t-${d.id}"><div class="lab">${esc(v.label)}</div><div class="val">${v.val}</div><div class="sub">${v.sub}</div>
       <div class="src">${statusHtml(d.id)} · <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a></div></article>`;
   }).join('');
@@ -339,7 +357,7 @@ function drawHeat() {
   const fig = $('#heatFig'), s = fig.querySelector('svg'), data = series.heat; const W = fig.clientWidth, H = fig.clientHeight;
   const th = CFG?.heat?.hotDayThresholdC ?? 30;
   if (!data || !data.length) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" opacity=".7" font-size="15">${esc(S.hotdays?.st === 'err' ? t('err') : t('load'))}</text>`; return; }
-  $('#heatSub').textContent = t('thresholdSub', th, data[0].y, data[data.length - 1].y) + (data[data.length - 1].partial ? ` ${t('lastBar')}` : '') + (demo ? ` ${t('demo')}.` : '');
+  const hm = series.heatMeta || {}; $('#heatSub').textContent = t('thresholdSub', th, data[0].y, data[data.length - 1].y, hm) + (data[data.length - 1].partial ? ` ${t('lastBar')}` : '') + (data.some(d => d.gap) ? ` ${t('gapNote')}` : '') + (demo ? ` ${t('demo')}.` : '');
   const m = { l: 34, r: 8, t: 22, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
   const max = Math.max(5, ...data.map(d => d.n)); const step = max > 60 ? 20 : max > 25 ? 10 : 5; const top = Math.ceil(max / step) * step;
   const bw = iw / data.length, gap = Math.min(2, bw * 0.2);
@@ -347,17 +365,17 @@ function drawHeat() {
   let g = '';
   for (let v = 0; v <= top; v += step) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".18"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".75">${v}</text>`;
   const every = W < 520 ? 10 : 5;
-  const maxI = data.reduce((bi, d, i) => d.n > data[bi].n && !d.partial ? i : bi, 0);
+  const maxI = data.reduce((bi, d, i) => d.n > data[bi].n && !d.partial && !d.gap ? i : bi, 0);
   data.forEach((d, i) => {
     const h = Math.max(0, ih - (Y(d.n) - m.t)), x = X(i) + gap / 2, w = Math.max(1, bw - gap), r = Math.min(4, w / 2);
-    const col = d.partial ? 'var(--heatSoft)' : 'var(--heat)';
+    const col = d.partial || d.gap ? 'var(--heatSoft)' : 'var(--heat)';
     if (h > 0) g += `<path d="M${x},${m.t + ih} v${-(h - r)} q0,${-r} ${r},${-r} h${w - 2 * r} q${r},0 ${r},${r} v${h - r} z" fill="${col}"/>`;
     if (d.y % every === 0) g += `<text x="${X(i) + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75">${d.y}</text>`;
   });
   const md = data[maxI], ax = Math.min(Math.max(X(maxI) + bw / 2, m.l + 30), W - m.r - 30); g += `<text x="${ax}" y="${Y(md.n) - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${md.y}: ${md.n}</text>`;
   data.forEach((d, i) => g += `<rect class="hit" data-i="${i}" x="${X(i)}" y="${m.t}" width="${bw}" height="${ih}" fill="transparent"/>`);
   s.innerHTML = g;
-  s.onpointermove = e => { const i = e.target.dataset?.i; if (i == null) return; const d = data[i]; tipAt(fig, `<b>${d.y}</b>: ${esc(t('hotDays', d.n))}${d.partial ? ` (${esc(t('soFar'))})` : ''}`, X(+i) + bw / 2, Y(d.n)); };
+  s.onpointermove = e => { const i = e.target.dataset?.i; if (i == null) return; const d = data[i]; tipAt(fig, `<b>${d.y}</b>: ${esc(t('hotDays', d.n))}${d.partial ? ` (${esc(t('soFar'))})` : ''}${d.gap ? ` (${esc(t('gapTip', d.days))})` : ''}`, X(+i) + bw / 2, Y(d.n)); };
   s.onpointerleave = () => fig.querySelector('.tip').style.opacity = 0;
 }
 function drawRenew() {
@@ -413,9 +431,9 @@ function renderLabels() {
 /* ---------- sources table ---------- */
 function renderSources() {
   const rows = Object.entries(SRC).map(([k, s]) => {
-    const tiles = TILES.filter(d => d.src === k);
+    const tiles = TILES.filter(d => srcOf(d) === s);
     const on = tiles.filter(d => shown().includes(d));
-    const st = on.length ? statusHtml(on[0].id) : `<span class="st off">${esc(t('ready'))}</span>`;
+    const st = on.length ? statusHtml(on[0].id) : `<span class="st off">${esc(k === 'meteostat' ? t('dailyJob') : t('ready'))}</span>`;
     return `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></td><td>${esc(tiles.map(d => view(d.id).label).join(', '))}</td><td>${st}</td><td>${esc(s.lic)}</td></tr>`;
   });
   $('#srcRows').innerHTML = rows.join('');
