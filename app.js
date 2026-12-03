@@ -2,7 +2,7 @@
    Reads config.json, data/metrics.json (static layer) and data/keyed.json (written by the GitHub Action),
    then calls the browser-safe live sources directly. No build step, no libraries. */
 {
-const VERSION = '2026-12-03c';
+const VERSION = '2026-12-03d';
 console.info('[CDM] dashboard version ' + VERSION);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -18,7 +18,7 @@ const T = {
     thSrc: 'Source', thWhat: 'Feeds', thSt: 'Status', thLic: 'Credit / licence',
     howH: 'How to switch on IMS, Ministry of Environment, Noga and Ember',
     howB: '<p>These four need private keys, so the browser never sees them. A scheduled GitHub Action (<code>.github/workflows/fetch-keyed.yml</code>) fetches them every 30 minutes and writes <code>data/keyed.json</code>, which this page reads.</p><ol><li>Get the key: IMS (ims.gov.il/en/ObservationDataAPI), Ministry of Environmental Protection air API (air.sviva.gov.il, on request), Noga (apim-portal.noga-iso.co.il), Ember (api.ember-energy.org).</li><li>In the GitHub repository: Settings → Secrets and variables → Actions → New secret, named <code>IMS_TOKEN</code>, <code>SVIVA_TOKEN</code>, <code>NOGA_KEY</code> or <code>EMBER_KEY</code>.</li><li>For the Ministry, put a station ID in <code>config.json</code> under keyed.sviva.station; for Noga, paste the Production Mix endpoint under keyed.noga.url.</li><li>Run the workflow once from the Actions tab. The tile switches from "waiting for key" to live.</li></ol>',
-    all: 'All', live: 'Live', updated: 'updated', wait: 'Waiting for key', err: "Couldn't load", load: 'Loading…', off: 'Not set up', demo: 'Example value',
+    all: 'All', live: 'Live', stale: 'Station last reported at', updated: 'updated', wait: 'Waiting for key', err: "Couldn't load", load: 'Loading…', off: 'Not set up', demo: 'Example value',
     ready: 'Ready, not configured', source: 'Source',
     notice: 'This preview can\'t call outside data sources, so the live tiles and charts show example values (marked "Example value"). Open the site from GitHub Pages or a local web server to see real live data.',
     noData: 'No data yet', hotDays: n => `${n} hot days`, soFar: 'so far', lastBar: 'The lighter last bar is this year so far.', thresholdSub: (th, a, b) => `Days with a high of ${th}°C or more, ${a}–${b}. Open-Meteo historical weather (ERA5).`,
@@ -49,7 +49,7 @@ const T = {
     thSrc: 'מקור', thWhat: 'מזין', thSt: 'מצב', thLic: 'קרדיט / רישיון',
     howH: 'איך מפעילים את השירות המטאורולוגי, המשרד להגנת הסביבה, נגה ו-Ember',
     howB: '<p>ארבעת המקורות האלה דורשים מפתחות פרטיים, ולכן הדפדפן לא רואה אותם. פעולת GitHub מתוזמנת (<code>.github/workflows/fetch-keyed.yml</code>) מושכת אותם כל 30 דקות וכותבת את <code>data/keyed.json</code>, שהדף קורא.</p><ol><li>משיגים מפתח: השירות המטאורולוגי (ims.gov.il/en/ObservationDataAPI), ה-API של איכות האוויר במשרד להגנת הסביבה (air.sviva.gov.il, לפי בקשה), נגה (apim-portal.noga-iso.co.il), Ember (api.ember-energy.org).</li><li>במאגר ב-GitHub: Settings ← Secrets and variables ← Actions ← New secret, בשם <code>IMS_TOKEN</code>, <code>SVIVA_TOKEN</code>, <code>NOGA_KEY</code> או <code>EMBER_KEY</code>.</li><li>למשרד להגנת הסביבה, מזינים מספר תחנה ב-<code>config.json</code> תחת keyed.sviva.station; לנגה, מדביקים את כתובת Production Mix תחת keyed.noga.url.</li><li>מריצים את ה-workflow פעם אחת מלשונית Actions. האריח יעבור מ"ממתין למפתח" לנתון חי.</li></ol>',
-    all: 'הכול', live: 'חי', updated: 'עודכן', wait: 'ממתין למפתח', err: 'הטעינה נכשלה', load: 'טוען…', off: 'לא הוגדר', demo: 'ערך לדוגמה',
+    all: 'הכול', live: 'חי', stale: 'עדכון אחרון מהתחנה:', updated: 'עודכן', wait: 'ממתין למפתח', err: 'הטעינה נכשלה', load: 'טוען…', off: 'לא הוגדר', demo: 'ערך לדוגמה',
     ready: 'מוכן, לא הוגדר', source: 'מקור',
     notice: 'התצוגה המקדימה הזאת לא יכולה לפנות למקורות מידע חיצוניים, ולכן האריחים והגרפים מציגים ערכים לדוגמה (מסומנים "ערך לדוגמה"). פתחו את האתר מ-GitHub Pages או משרת מקומי כדי לראות נתונים חיים.',
     noData: 'אין עדיין נתונים', hotDays: n => `${n} ימים חמים`, soFar: 'עד כה', lastBar: 'העמודה הבהירה האחרונה היא השנה עד כה.', thresholdSub: (th, a, b) => `ימים שבהם הטמפרטורה המרבית הגיעה ל-\u2066${th}°C\u2069 ומעלה, \u2066${a}–${b}\u2069. נתוני מזג אוויר היסטוריים של Open-Meteo (ERA5).`,
@@ -156,16 +156,26 @@ const LOAD = {
   async waqi() {
     const w = CFG.waqi; const r = await getJSON(`https://api.waqi.info/feed/${encodeURIComponent(w.feed)}/?token=${encodeURIComponent(w.token)}`);
     if (r.status !== 'ok') throw new Error(String(r.data));
-    const d = r.data; return { aqi: Number(d.aqi), pm: d.iaqi?.pm25?.v ?? null, station: d.city?.name || w.feed, at: d.time?.iso || Date.now() };
+    const d = r.data; return { aqi: Number(d.aqi), pm: d.iaqi?.pm25?.v ?? null, station: d.city?.name || w.feed, at: d.time?.iso || (d.time?.s && d.time?.tz ? d.time.s.replace(' ', 'T') + d.time.tz : null) || (d.time?.v ? d.time.v * 1000 : Date.now()) };
   },
   async buses() {
     const base = 'https://open-bus-stride-api.hasadna.org.il/siri_vehicle_locations/list';
     const b = CFG.location.bbox;
     const box = `&lat__greater_or_equal=${b.latMin}&lat__lower_or_equal=${b.latMax}&lon__greater_or_equal=${b.lonMin}&lon__lower_or_equal=${b.lonMax}`;
-    const win = async (t0, t1) => getJSON(`${base}?recorded_at_time_from=${encodeURIComponent(new Date(t0).toISOString())}&recorded_at_time_to=${encodeURIComponent(new Date(t1).toISOString())}${box}&limit=5000`, 20000);
+    const inBox = v => v.lat >= b.latMin && v.lat <= b.latMax && v.lon >= b.lonMin && v.lon <= b.lonMax;
+    const q = (t0, t1, extra) => `${base}?recorded_at_time_from=${encodeURIComponent(new Date(t0).toISOString())}&recorded_at_time_to=${encodeURIComponent(new Date(t1).toISOString())}${extra}`;
+    let boxOk = cache.get('stride-box', 864e5) !== false;
+    const win = async (t0, t1) => {
+      if (boxOk) {
+        try { const r = await getJSON(q(t0, t1, box + '&limit=5000'), 20000); cache.set('stride-box', true); return r; }
+        catch (e) { console.warn('[CDM] buses: area filter failed, filtering in the browser instead', e); boxOk = false; cache.set('stride-box', false); }
+      }
+      const r = await getJSON(q(Math.max(t0, t1 - 150000), t1, '&limit=10000'), 25000);
+      return (Array.isArray(r) ? r : []).filter(inBox);
+    };
     // The feed usually runs a few minutes behind. Remember the lag so the next load asks for the right window straight away.
     const lag = cache.get('stride-lag', 6 * 36e5) ?? 4 * 60000;
-    let list = await win(Date.now() - lag - 3 * 60000, Date.now());
+    let list = []; try { list = await win(Date.now() - lag - 3 * 60000, Date.now()); } catch (e) { console.warn('[CDM] buses: recent window failed', e); }
     if (!list.length) {   // slow path: find where the feed currently is
       const latest = await getJSON(`${base}?limit=1&order_by=recorded_at_time%20desc`, 20000);
       const tl = toDate(latest?.[0]?.recorded_at_time)?.getTime(); if (!tl) throw new Error('feed empty');
@@ -190,7 +200,7 @@ const LOAD = {
     const st = r.network.stations || [];
     const free = st.reduce((s, x) => s + (x.free_bikes || 0), 0);
     const eb = st.reduce((s, x) => s + (x.extra?.ebikes || 0), 0);
-    const at = Math.max(0, ...st.map(x => toDate(x.timestamp)?.getTime() || 0));
+    const lim = Date.now() + 5 * 60000; const at = Math.max(0, ...st.map(x => toDate(x.timestamp)?.getTime() || 0).filter(x => x <= lim));
     return { n: free, stations: st.length, eb, at: at || Date.now() };
   },
   async nature() {
@@ -307,8 +317,11 @@ function viewRaw(id) {
 }
 function statusHtml(id) {
   const s = S[id] || { st: 'load' };
-  const txt = s.st === 'live' ? `${t('live')}${s.at ? ` · ${t('updated')} ${timeStr(s.at)}` : ''}` : t(s.st);
-  return `<span class="st ${s.st}" title="${esc(s.msg || '')}">${esc(txt)}</span>`;
+  const at = toDate(s.at), def = TILES.find(x => x.id === id);
+  const stale = s.st === 'live' && def?.fast && at && Date.now() - at.getTime() > 2 * 36e5;   // live feeds older than 2 hours
+  const txt = stale ? `${t('stale')} ${timeStr(at)}` : s.st === 'live' ? `${t('live')}${at ? ` · ${t('updated')} ${timeStr(at)}` : ''}` : t(s.st);
+  const msg = s.st === 'err' ? `${t('err')}: ${s.msg || ''}` : '';
+  return `<span class="st ${stale ? 'demo' : s.st}" title="${esc(msg)}">${esc(txt)}</span>`;
 }
 function renderTiles() {
   $('#tiles').innerHTML = shown().map(d => {
