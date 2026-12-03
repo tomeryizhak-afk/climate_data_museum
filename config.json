@@ -16,8 +16,10 @@
   "refreshMinutes": 10,
   "defaultLanguage": "en",
   "heat": {
-    "hotDayThresholdC": 31,
+    "hotDayThresholdC": 33,
     "trendStartYear": 1985,
+    "showCurrentYear": false,
+    "fillGapsWithModel": false,
     "station": {
       "meteostatId": "40179",
       "name": "Bet Dagan",
@@ -27,7 +29,7 @@
       "lon": 34.81
     },
     "fallbackModel": "era5_land",
-    "_note": "A 'hot day' is a day whose max temperature reaches this threshold. Agree the definition with Ronit (e.g. 33°C coastal, or IMS heat-stress categories). The chart uses station data when data/station-daily.json exists, otherwise the Open-Meteo model named in fallbackModel (era5_land ≈ 9 km grid)."
+    "_note": "A 'hot day' is a day whose max temperature reaches this threshold. Agree the definition with Ronit (e.g. 33°C coastal, or IMS heat-stress categories). The chart uses station data when data/station-daily.json exists, otherwise the Open-Meteo model named in fallbackModel (era5_land ≈ 9 km grid). showCurrentYear=false shows complete years only (up to last year). fillGapsWithModel=true fills days after the station file ends with ERA5-Land estimates."
   },
   "waqi": {
     "enabled": true,

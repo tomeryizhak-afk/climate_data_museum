@@ -2,7 +2,7 @@
    Reads config.json, data/metrics.json (static layer) and data/keyed.json (written by the GitHub Action),
    then calls the browser-safe live sources directly. No build step, no libraries. */
 {
-const VERSION = '2026-12-03h';
+const VERSION = '2026-12-03i';
 console.info('[CDM] dashboard version ' + VERSION);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -29,7 +29,7 @@ const T = {
     buses: 'Buses on the road', busesSub: t => `reporting in the Tel Aviv area at ${t}`, national: n => `${n} across Israel`,
     bikes: 'Tel-O-Fun bikes free', bikesSub: (n, e) => `across ${n} stations${e ? ` · ${e} e-bikes` : ''}`,
     nature: 'Species seen in the city', natureSub: (n, d) => `${n} observations around Tel Aviv in the past ${d} days (GBIF)`,
-    hotdays: 'Hot days this year', hotSub: (th, y, end, avg, a, b) => `days ≥ ${th}°C in ${y} through ${end}. Same stretch in ${a}–${b}: ${avg} on average`,
+    hotdays: 'Hot days this year', hotdaysYear: y => `Hot days in ${y}`, hotSubYear: (th, y, avg, a, b) => `days ≥ ${th}°C in ${y}. In ${a}–${b}: ${avg} a year on average`, hotSub: (th, y, end, avg, a, b) => `days ≥ ${th}°C in ${y} through ${end}. Same stretch in ${a}–${b}: ${avg} on average`,
     renew: 'Renewable electricity', renewSub: (y, eu) => `of Israel's electricity in ${y}${eu != null ? ` (EU ${eu}%)` : ''}`,
     ims: 'IMS station temperature', imsSub: (st, rh) => `${st}${rh != null ? ` · humidity ${rh}%` : ''}`,
     sviva: 'Ministry air station PM2.5', svivaSub: s => s,
@@ -59,7 +59,7 @@ const T = {
     buses: 'אוטובוסים בדרכים', busesSub: t => `מדווחים באזור תל אביב ב-${t}`, national: n => `${n} בכל הארץ`,
     bikes: 'אופני תל-אופן פנויים', bikesSub: (n, e) => `ב-${n} תחנות${e ? ` · ${e} חשמליים` : ''}`,
     nature: 'מינים שנצפו בעיר', natureSub: (n, d) => `${n} תצפיות באזור תל אביב ב-${d} הימים האחרונים (GBIF)`,
-    hotdays: 'ימים חמים השנה', hotSub: (th, y, end, avg, a, b) => `ימים של ${th}°C ומעלה ב-${y} עד ${end}. באותה תקופה ב-\u2066${a}–${b}\u2069: ${avg} בממוצע`,
+    hotdays: 'ימים חמים השנה', hotdaysYear: y => `ימים חמים ב-${y}`, hotSubYear: (th, y, avg, a, b) => `ימים של ${th}°C ומעלה ב-${y}. ב-\u2066${a}–${b}\u2069: ${avg} בשנה בממוצע`, hotSub: (th, y, end, avg, a, b) => `ימים של ${th}°C ומעלה ב-${y} עד ${end}. באותה תקופה ב-\u2066${a}–${b}\u2069: ${avg} בממוצע`,
     renew: 'חשמל מתחדש', renewSub: (y, eu) => `מהחשמל בישראל ב-${y}${eu != null ? ` (באיחוד האירופי ${eu}%)` : ''}`,
     ims: 'טמפרטורה בתחנת השירות המטאורולוגי', imsSub: (st, rh) => `${st}${rh != null ? ` · לחות ${rh}%` : ''}`,
     sviva: 'PM2.5 בתחנת המשרד להגנת הסביבה', svivaSub: s => s,
@@ -223,7 +223,7 @@ const LOAD = {
         // Station files can stop updating. Fill the days since then with ERA5-Land model estimates at the station, clearly labelled.
         const fillTo = dayStr(new Date(Date.now() - 6 * 864e5));
         let fillFrom = null;
-        if (stationEnd < dayStr(new Date(Date.now() - 10 * 864e5))) {
+        if (H.fillGapsWithModel && stationEnd < dayStr(new Date(Date.now() - 10 * 864e5))) {
           fillFrom = new Date(Date.parse(stationEnd + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
           try {
             const slat = H.station?.lat ?? lat, slon = H.station?.lon ?? lon, key = `fill-${slat}-${slon}-${fillFrom}`;
@@ -283,6 +283,13 @@ const LOAD = {
 };
 
 function heatFrom(times, tmax, end, fillFrom = null) {
+  if (CFG.heat.showCurrentYear === false) {   // complete years only: cut everything from 1 Jan of this year
+    const cutoff = dayStr(new Date()).slice(0, 4) + '-01-01';
+    const n = times.findIndex(d => d >= cutoff);
+    if (n >= 0) { times = times.slice(0, n); tmax = tmax.slice(0, n); }
+    end = times[times.length - 1];
+    if (series.heatMeta) { series.heatMeta.fill = null; series.heatMeta.stationEnd = null; }
+  }
   const th = CFG.heat.hotDayThresholdC, byY = {}, cov = {}, filled = {}, md = end.slice(5);
   const sameStretch = {}, stretchCov = {};
   times.forEach((d, i) => {
@@ -293,11 +300,12 @@ function heatFrom(times, tmax, end, fillFrom = null) {
   });
   const years = Object.keys(byY).map(Number).sort((a, b) => a - b), cur = +end.slice(0, 4);
   // A past year with under 90% of its days recorded would undercount: mark it as incomplete.
-  series.heat = years.map(y => ({ y, n: byY[y], partial: y === cur, gap: y !== cur && cov[y] < 329, days: cov[y], filled: filled[y] || 0 }));
-  const full = years.filter(y => y !== cur && cov[y] >= 329);
+  const fullOnly = CFG.heat.showCurrentYear === false;
+  series.heat = years.map(y => ({ y, n: byY[y], partial: !fullOnly && y === cur, gap: y !== cur && cov[y] < 329, days: cov[y], filled: filled[y] || 0 }));
+  const full = years.filter(y => (fullOnly || y !== cur) && cov[y] >= 329);
   const base = full.slice(0, 10);
-  const avg = base.length ? base.reduce((s, y) => s + (sameStretch[y] || 0), 0) / base.length : null;
-  series.heatEnd = end;
+  const avg = base.length ? base.reduce((s, y) => s + ((fullOnly ? byY[y] : sameStretch[y]) || 0), 0) / base.length : null;
+  series.heatEnd = CFG.heat.showCurrentYear === false ? null : end;
   return { n: byY[cur] ?? 0, y: cur, end, avg, a: base[0], b: base[base.length - 1], at: Date.now() };
 }
 
@@ -335,7 +343,7 @@ function viewRaw(id) {
       case 'buses': val = fmt(d.n); sub = t('busesSub', timeStr(d.at)) + (d.national ? ` · ${t('national', fmt(d.national))}` : ''); break;
       case 'bikes': val = fmt(d.n); sub = t('bikesSub', fmt(d.stations), d.eb ? fmt(d.eb) : 0); break;
       case 'nature': val = fmt(d.n); sub = t('natureSub', fmt(d.obs), fmt(d.days)); break;
-      case 'hotdays': val = fmt(d.n); sub = d.avg == null ? '' : t('hotSub', CFG.heat.hotDayThresholdC, d.y, dateStr(d.end), fmt(d.avg, 1), d.a, d.b); break;
+      case 'hotdays': val = fmt(d.n); sub = d.avg == null ? '' : CFG.heat.showCurrentYear === false ? t('hotSubYear', CFG.heat.hotDayThresholdC, d.y, fmt(d.avg, 1), d.a, d.b) : t('hotSub', CFG.heat.hotDayThresholdC, d.y, dateStr(d.end), fmt(d.avg, 1), d.a, d.b); break;
       case 'renew': val = `${fmt(d.v, 1)}%`; sub = t('renewSub', d.y, d.eu != null ? fmt(d.eu, 1) : null); break;
       case 'ims': { const v = d.values || {}; val = `${fmt(v.TD, 1)}°C`; sub = t('imsSub', esc(d.stationName || CFG.keyed.ims.stationName), v.RH != null ? fmt(v.RH) : null); break; }
       case 'sviva': { const v = d.values || {}; val = `${fmt(v['PM2.5'] ?? v.PM25, 1)} μg/m³`; sub = esc([d.stationName, ...Object.entries(v).filter(([k]) => !/PM2\.?5/.test(k)).slice(0, 3).map(([k, x]) => `${k} ${fmt(x, 1)}`)].filter(Boolean).join(' · ')); break; }
@@ -345,7 +353,7 @@ function viewRaw(id) {
       case 'dataGovIl': val = esc(d.v); sub = esc(L({ en: CFG.dataGovIl.label, he: CFG.dataGovIl.label_he })); break;
     }
   }
-  const label = id === 'cbs' ? L({ en: CFG.cbs.label, he: CFG.cbs.label_he }) : id === 'dataGovIl' ? L({ en: CFG.dataGovIl.label, he: CFG.dataGovIl.label_he }) : t(id);
+  const label = id === 'hotdays' && CFG.heat.showCurrentYear === false ? t('hotdaysYear', S.hotdays?.d?.y ?? '') : id === 'cbs' ? L({ en: CFG.cbs.label, he: CFG.cbs.label_he }) : id === 'dataGovIl' ? L({ en: CFG.dataGovIl.label, he: CFG.dataGovIl.label_he }) : t(id);
   return { val, sub, label };
 }
 function statusHtml(id) {
