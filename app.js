@@ -2,7 +2,7 @@
    Reads config.json, data/metrics.json (static layer) and data/keyed.json (written by the GitHub Action),
    then calls the browser-safe live sources directly. No build step, no libraries. */
 {
-const VERSION = '2026-12-03f';
+const VERSION = '2026-12-03g';
 console.info('[CDM] dashboard version ' + VERSION);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,7 +21,7 @@ const T = {
     all: 'All', live: 'Live', stale: 'Station last reported at', updated: 'updated', wait: 'Waiting for key', err: "Couldn't load", load: 'Loading…', off: 'Not set up', demo: 'Example value',
     ready: 'Ready, not configured', dailyJob: 'Waiting for the daily GitHub job', source: 'Source',
     notice: 'This preview can\'t call outside data sources, so the live tiles and charts show example values (marked "Example value"). Open the site from GitHub Pages or a local web server to see real live data.',
-    noData: 'No data yet', hotDays: n => `${n} hot days`, soFar: 'so far', lastBar: 'The lighter last bar is this year so far.', thresholdSub: (th, a, b, m) => `Days with a high of ${th}°C or more, ${a}–${b}. ${m.kind === 'station' ? `Measured at the ${m.name} weather station (${m.source}).` : `Modelled for Tel Aviv by ${m.name || 'ERA5'} (${m.source || 'Open-Meteo'}); station data will replace it once the daily job runs.`}`, gapNote: 'Pale bars mark years with missing days.', gapTip: n => `only ${n} days recorded`,
+    noData: 'No data yet', hotDays: n => `${n} hot days`, soFar: 'so far', lastBar: 'The lighter last bar is this year so far.', thresholdSub: (th, a, b, m) => `Days with a high of ${th}°C or more, ${a}–${b}. ${m.kind === 'station' ? `Measured at the ${m.name} weather station (${m.source}).` : `Modelled for Tel Aviv by ${m.name || 'ERA5'} (${m.source || 'Open-Meteo'}); station data will replace it once the daily job runs.`}`, gapNote: 'Pale bars mark years with missing days.', through: d => `Data through ${d}.`, gapTip: n => `only ${n} days recorded`,
     // tiles
     weather: 'Temperature now', weatherSub: (f, h) => `Feels like ${f}°C · today's high ${h}°C`,
     waqi: 'Air quality index (stations)', waqiSub: (lvl, pm, st) => `${lvl}${pm != null ? ` · PM2.5 index ${pm}` : ''} · ${st}`,
@@ -52,7 +52,7 @@ const T = {
     all: 'הכול', live: 'חי', stale: 'עדכון אחרון מהתחנה:', updated: 'עודכן', wait: 'ממתין למפתח', err: 'הטעינה נכשלה', load: 'טוען…', off: 'לא הוגדר', demo: 'ערך לדוגמה',
     ready: 'מוכן, לא הוגדר', dailyJob: 'ממתין לעבודה היומית ב-GitHub', source: 'מקור',
     notice: 'התצוגה המקדימה הזאת לא יכולה לפנות למקורות מידע חיצוניים, ולכן האריחים והגרפים מציגים ערכים לדוגמה (מסומנים "ערך לדוגמה"). פתחו את האתר מ-GitHub Pages או משרת מקומי כדי לראות נתונים חיים.',
-    noData: 'אין עדיין נתונים', hotDays: n => `${n} ימים חמים`, soFar: 'עד כה', lastBar: 'העמודה הבהירה האחרונה היא השנה עד כה.', thresholdSub: (th, a, b, m) => `ימים שבהם הטמפרטורה המרבית הגיעה ל-\u2066${th}°C\u2069 ומעלה, \u2066${a}–${b}\u2069. ${m.kind === 'station' ? `נמדד בתחנה המטאורולוגית ${m.name} (${m.source}).` : `לפי מודל ${m.name || 'ERA5'} לתל אביב (${m.source || 'Open-Meteo'}); נתוני תחנה יחליפו אותו כשהעבודה היומית תרוץ.`}`, gapNote: 'עמודות בהירות מסמנות שנים עם ימים חסרים.', gapTip: n => `נרשמו רק ${n} ימים`,
+    noData: 'אין עדיין נתונים', hotDays: n => `${n} ימים חמים`, soFar: 'עד כה', lastBar: 'העמודה הבהירה האחרונה היא השנה עד כה.', thresholdSub: (th, a, b, m) => `ימים שבהם הטמפרטורה המרבית הגיעה ל-\u2066${th}°C\u2069 ומעלה, \u2066${a}–${b}\u2069. ${m.kind === 'station' ? `נמדד בתחנה המטאורולוגית ${m.name} (${m.source}).` : `לפי מודל ${m.name || 'ERA5'} לתל אביב (${m.source || 'Open-Meteo'}); נתוני תחנה יחליפו אותו כשהעבודה היומית תרוץ.`}`, gapNote: 'עמודות בהירות מסמנות שנים עם ימים חסרים.', through: d => `נתונים עד ${d}.`, gapTip: n => `נרשמו רק ${n} ימים`,
     weather: 'הטמפרטורה עכשיו', weatherSub: (f, h) => `מורגשת ${f}°C · המרבית היום ${h}°C`,
     waqi: 'מדד איכות האוויר (תחנות)', waqiSub: (lvl, pm, st) => `${lvl}${pm != null ? ` · מדד PM2.5 ${pm}` : ''} · ${st}`,
     airModel: 'חלקיקים עדינים PM2.5 (מודל)', airModelSub: (p10, no2, eu) => `PM10 ${p10} · NO₂ ${no2} מק"ג/מ"ק · מדד אירופי ${eu}`,
@@ -100,6 +100,11 @@ async function getJSON(url, ms = 15000) {
   const c = new AbortController(); const tm = setTimeout(() => c.abort(), ms);
   try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
   finally { clearTimeout(tm); }
+}
+// Site files: look in data/ first, then the site root (in case a manual upload flattened the folders).
+async function getSiteJSON(name, ms = 15000) {
+  try { return await getJSON(`data/${name}?ts=${Date.now()}`, ms); }
+  catch (e) { try { const r = await getJSON(`${name}?ts=${Date.now()}`, ms); console.warn(`[CDM] ${name} found at the site root, not in data/`); return r; } catch { throw e; } }
 }
 async function getText(url, ms = 20000) {
   const c = new AbortController(); const tm = setTimeout(() => c.abort(), ms);
@@ -206,7 +211,7 @@ const LOAD = {
     const H = CFG.heat, { lat, lon } = CFG.location, y0 = H.trendStartYear;
     // 1) Real station data (written daily by the GitHub Action). 2) Fallback: Open-Meteo reanalysis model.
     try {
-      const st = await getJSON('data/station-daily.json?d=' + dayStr(new Date()), 15000);
+      const st = await getSiteJSON('station-daily.json');
       if (st?.tmax?.length > 3650 && st.start) {
         series.heatMeta = { kind: 'station', name: L({ en: st.name || H.station?.name, he: H.station?.name_he || st.name }), source: st.source || 'Meteostat' };
         const s0 = new Date(st.start + 'T12:00:00Z').getTime();
@@ -273,6 +278,7 @@ function heatFrom(times, tmax, end) {
   const full = years.filter(y => y !== cur && cov[y] >= 329);
   const base = full.slice(0, 10);
   const avg = base.length ? base.reduce((s, y) => s + (sameStretch[y] || 0), 0) / base.length : null;
+  series.heatEnd = end;
   return { n: byY[cur] ?? 0, y: cur, end, avg, a: base[0], b: base[base.length - 1], at: Date.now() };
 }
 
@@ -357,7 +363,7 @@ function drawHeat() {
   const fig = $('#heatFig'), s = fig.querySelector('svg'), data = series.heat; const W = fig.clientWidth, H = fig.clientHeight;
   const th = CFG?.heat?.hotDayThresholdC ?? 30;
   if (!data || !data.length) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" opacity=".7" font-size="15">${esc(S.hotdays?.st === 'err' ? t('err') : t('load'))}</text>`; return; }
-  const hm = series.heatMeta || {}; $('#heatSub').textContent = t('thresholdSub', th, data[0].y, data[data.length - 1].y, hm) + (data[data.length - 1].partial ? ` ${t('lastBar')}` : '') + (data.some(d => d.gap) ? ` ${t('gapNote')}` : '') + (demo ? ` ${t('demo')}.` : '');
+  const hm = series.heatMeta || {}; $('#heatSub').textContent = t('thresholdSub', th, data[0].y, data[data.length - 1].y, hm) + (series.heatEnd ? ` ${t('through', dateStr(series.heatEnd))}` : '') + (data[data.length - 1].partial ? ` ${t('lastBar')}` : '') + (data.some(d => d.gap) ? ` ${t('gapNote')}` : '') + (demo ? ` ${t('demo')}.` : '');
   const m = { l: 34, r: 8, t: 22, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
   const max = Math.max(5, ...data.map(d => d.n)); const step = max > 60 ? 20 : max > 25 ? 10 : 5; const top = Math.ceil(max / step) * step;
   const bw = iw / data.length, gap = Math.min(2, bw * 0.2);
@@ -458,7 +464,7 @@ async function runTile(d) {
   catch (e) { S[d.id] = { st: 'err', msg: String(e?.message || e) }; console.warn('[CDM]', d.id, e); }
   if (!demo) { safe(renderNow); safe(renderTiles); safe(renderSources); if (d.id === 'hotdays') safe(drawHeat); if (d.id === 'renew') safe(drawRenew); }
 }
-async function loadKeyed() { try { KEYED = await getJSON('data/keyed.json?ts=' + Date.now(), 10000); } catch { KEYED = { sources: {} }; } }
+async function loadKeyed() { try { KEYED = await getSiteJSON('keyed.json', 10000); } catch { KEYED = { sources: {} }; } }
 
 /* Preview fallback: if every browser-direct source fails (e.g. a sandbox that blocks outside calls), show clearly marked example values. */
 function useDemo() {
@@ -482,7 +488,7 @@ function useDemo() {
 
 async function boot() {
   try { lang = localStorage.getItem('cdm-lang') || ''; } catch { }
-  [CFG, MET] = await Promise.all([getJSON('config.json?ts=' + Date.now()), getJSON('data/metrics.json?ts=' + Date.now()).catch(() => ({ metrics: [] }))]);
+  [CFG, MET] = await Promise.all([getJSON('config.json?ts=' + Date.now()), getSiteJSON('metrics.json').catch(() => ({ metrics: [] }))]);
   lang = lang || CFG.defaultLanguage || 'en';
   await loadKeyed();
   renderAll();
