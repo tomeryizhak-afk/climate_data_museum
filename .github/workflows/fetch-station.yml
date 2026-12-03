@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 22
       - name: Download Bet Dagan daily temperatures from Meteostat
-        run: node scripts/fetch-station.mjs
+        run: mkdir -p data && node scripts/fetch-station.mjs
       - name: Commit data/station-daily.json if it changed
         run: |
           git config user.name "github-actions[bot]"
