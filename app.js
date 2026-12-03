@@ -2,6 +2,8 @@
    Reads config.json, data/metrics.json (static layer) and data/keyed.json (written by the GitHub Action),
    then calls the browser-safe live sources directly. No build step, no libraries. */
 {
+const VERSION = '2026-12-03b';
+console.info('[CDM] dashboard version ' + VERSION);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -419,7 +421,7 @@ function renderAll() {
   document.querySelectorAll('[data-t]').forEach(el => { const v = t(el.dataset.t); if (el.dataset.html) el.innerHTML = v; else el.textContent = v; });
   $('#lang').textContent = lang === 'he' ? 'English' : 'עברית';
   $('#notice').textContent = t('notice'); $('#notice').hidden = !demo;
-  $('#foot').textContent = t('foot') + (MET.updated ? ` · ${MET.updated}` : '');
+  $('#foot').textContent = t('foot') + (MET.updated ? ` · ${MET.updated}` : '') + ` · v${VERSION}`;
   [renderNow, renderTiles, renderLabels, renderSources, drawHeat, drawRenew].forEach(safe);
 }
 function safe(fn) { try { fn(); } catch (e) { console.error('[CDM] render', fn.name, e); } }
