@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tel Aviv climate, live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a museum wall that reads like a good newspaper graphics desk, calm and exact.
+   IDEA: gallery wall labels beside working instruments: each metric is an exhibit label, each live feed a gauge.
+   PICTURE: the hot-days-per-year bar strip, Tel Aviv's warming made visible, in the first screen.
+   COLOUR and TYPE: Tel Aviv sand ground, Mediterranean blue band, heat orange accent. Heebo for Hebrew and Latin.
+   LAYOUT: blue hero band (title, live readouts, heat chart), then live gauges, energy chart, exhibit labels, sources. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5efe4,#0f1a20);--panel:light-dark(#fffdf8,#16242c);--ink:light-dark(#13232b,#eef2f3);--muted:light-dark(#5b6870,#9fb0b8);
+  --line:light-dark(#e1d8c8,#2a3a43);--sea:light-dark(#0d5878,#0b3e56);--seaInk:#f4fbff;--seaMuted:#bfdbe8;
+  --heat:light-dark(#d9480f,#f2733a);--heatSoft:light-dark(#f6b48c,#8a3f1d);--eu:light-dark(#257de0,#5aa3f0);
+  --good:light-dark(#0a7d3b,#3fbf74);--warn:light-dark(#9a6400,#f0b43c);--bad:light-dark(#b42318,#f07167);--wait:light-dark(#6b5aa6,#a99ae8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.hero{background:var(--sea);color:var(--seaInk)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.lede{margin:0;color:var(--seaMuted);max-width:62ch}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.btn:focus-visible,.chip-btn:focus-visible,a:focus-visible{outline:3px solid var(--heat);outline-offset:2px}
+.now{display:flex;flex-wrap:wrap;gap:2px;margin:28px 0 24px;background:rgba(255,255,255,.18);border-radius:14px;overflow:hidden}
+.now div{flex:1 1 150px;background:var(--sea);padding:14px 16px}
+.now b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.now span{color:var(--seaMuted);font-size:14px}
+.figcard{background:rgba(255,255,255,.07);border-radius:16px;padding:18px 18px 10px}
+.figcard h3{margin:0;font-size:20px;line-height:1.2}
+.figcard p{margin:2px 0 0;color:var(--seaMuted);font-size:14px}
+.fig{position:relative;min-height:300px;direction:ltr}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transition:opacity .12s;z-index:2}
+.notice{margin:0 0 18px;padding:10px 14px;border-radius:10px;background:#fff3cd;color:#4a3800;font-size:14px}
+.notice[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-top:22px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.tile .lab{font-weight:700;font-size:15px}
+.tile .val{font-size:clamp(30px,3.2vw,40px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .sub{color:var(--muted);font-size:14px}
+.tile .src{margin-top:auto;padding-top:8px;font-size:13px;color:var(--muted)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.st.live{color:var(--good)}.st.wait{color:var(--wait)}.st.err{color:var(--bad)}.st.off{color:var(--muted)}.st.demo{color:var(--warn)}
+.st.load{color:var(--muted)}
+.lvl{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;border:1.5px solid currentColor}
+.sec-head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+.sec-head p{margin:0;color:var(--muted);max-width:66ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:22px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:6px 0 0}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip-btn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip-btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;margin-top:22px}
+.label{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px 22px;box-shadow:0 1px 0 var(--line),0 8px 18px -14px rgba(0,0,0,.35)}
+.label .cat{font-size:13px;color:var(--muted)}
+.label h3{margin:2px 0 10px;font-size:22px;line-height:1.2}
+.label .big{font-size:clamp(34px,4vw,46px);font-weight:800;line-height:1;color:var(--heat);white-space:nowrap}
+.label .hl{margin:6px 0 12px;font-weight:500}
+.label .dat{color:var(--muted);font-size:15px;margin:0 0 12px}
+.fact{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px;font-size:15px}
+.fact a{font-size:13px;color:var(--muted)}
+.label .srcs{font-size:13px;color:var(--muted);margin-top:12px}
+.livechips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.livechips span{font-size:13px;border-radius:999px;padding:2px 10px;background:light-dark(#e8f2f6,#1d3440)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:18px}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:700}
+details{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+code{overflow-wrap:anywhere;font-size:14px}
+footer{color:var(--muted);font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.tile.flash{animation:fl 1.2s ease}@keyframes fl{from{box-shadow:0 0 0 3px var(--heat)}to{box-shadow:0 0 0 0 transparent}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1 data-t="title">Tel Aviv's climate, right now</h1>
+      <p class="lede" data-t="lede">Live readings from open data feeds, next to the numbers that tell the longer story. Updated every few minutes.</p>
+    </div>
+    <button class="btn" id="lang" type="button" aria-label="Switch language">עברית</button>
+  </div>
+  <div class="now" id="now"></div>
+  <p class="notice" id="notice" hidden></p>
+  <div class="figcard">
+    <h3 id="heatTitle" data-t="heatTitle">Hot days per year in Tel Aviv</h3>
+    <p id="heatSub"></p>
+    <div class="fig" id="heatFig" role="img" aria-labelledby="heatTitle"><svg></svg><div class="tip"></div></div>
+  </div>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap">
+  <div class="sec-head"><h2 data-t="liveH">Live gauges</h2><p data-t="liveP">Each tile calls its source straight from this page. Tiles marked "waiting for key" switch on once the key is added.</p></div>
+  <div class="grid" id="tiles"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="sec-head"><h2 data-t="enH">Israel's power is still mostly fossil</h2><p data-t="enP">Share of electricity from renewables, Israel compared with the EU. Our World in Data, yearly.</p></div>
+  <div class="panel">
+    <div class="legend" id="enLegend"></div>
+    <div class="fig" id="enFig" role="img" aria-label="Renewable electricity share over time"><svg></svg><div class="tip"></div></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="sec-head"><h2 data-t="exH">The exhibits</h2><p data-t="exP">The headline numbers, fun facts and sources for each metric. Edit them in data/metrics.json.</p></div>
+  <div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
+  <div class="labels" id="labels"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="sec-head"><h2 data-t="srcH">Sources and status</h2><p data-t="srcP">Where every live number comes from. Please keep these credits visible.</p></div>
+  <table class="stack"><thead><tr><th data-t="thSrc">Source</th><th data-t="thWhat">Feeds</th><th data-t="thSt">Status</th><th data-t="thLic">Credit / licence</th></tr></thead><tbody id="srcRows"></tbody></table>
+  <details><summary data-t="howH">How to switch on IMS, Ministry of Environment, Noga and Ember</summary>
+    <div data-t="howB" data-html="1"></div>
+  </details>
+</div></section>
+</main>
+<footer class="band" style="padding-top:0"><div class="wrap" id="foot"></div></footer>
+<script src="app.js"></script>
+</body>
+</html>

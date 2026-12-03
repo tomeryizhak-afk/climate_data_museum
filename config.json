@@ -1,0 +1,26 @@
+{
+  "_note": "Edit this file to change settings. Only browser-safe (public) tokens belong here. Secret keys for IMS, the Ministry of Environmental Protection, Noga and Ember go in GitHub Actions secrets; a scheduled job writes their results to data/keyed.json.",
+  "location": { "name": "Tel Aviv", "name_he": "תל אביב", "lat": 32.08, "lon": 34.78, "timezone": "Asia/Jerusalem",
+    "bbox": { "latMin": 32.0, "latMax": 32.15, "lonMin": 34.73, "lonMax": 34.85 } },
+  "refreshMinutes": 10,
+  "defaultLanguage": "en",
+  "heat": { "hotDayThresholdC": 30, "trendStartYear": 1985,
+    "_note": "A 'hot day' is a day whose max temperature reaches this threshold. Agree the definition with Ronit (e.g. 33°C coastal, or IMS heat-stress categories)." },
+  "waqi": { "enabled": true, "token": "b1a6c29be5b5ef77da6212a21a223e993ab0147c", "feed": "tel-aviv" },
+  "openMeteo": { "enabled": true },
+  "owid": { "enabled": true, "compareEntity": "European Union (27)" },
+  "stride": { "enabled": true },
+  "citybikes": { "enabled": true, "networkId": "tel-o-fun" },
+  "gbif": { "enabled": true, "days": 365 },
+  "cbs": { "enabled": false, "seriesId": null, "label": "Recycling rate (CBS series)", "label_he": "שיעור מיחזור (סדרת למ\"ס)", "unit": "%",
+    "_note": "Find the waste/recycling series ID in the CBS catalogue, paste it here and set enabled to true." },
+  "dataGovIl": { "enabled": false, "resourceId": null, "valueField": null, "label": "Public transport ridership", "label_he": "נוסעים בתחבורה ציבורית",
+    "_note": "Paste a data.gov.il datastore resource_id and the column to show, then set enabled to true." },
+  "keyed": {
+    "_note": "These switch on when the GitHub Actions secret is added (IMS_TOKEN, SVIVA_TOKEN, NOGA_KEY, EMBER_KEY). Set enabled to false to hide a tile.",
+    "ims":   { "enabled": true, "station": 178, "stationName": "Tel Aviv coast" },
+    "sviva": { "enabled": true, "station": null, "stationName": "Tel Aviv (pick a station ID, e.g. Levinsky)" },
+    "noga":  { "enabled": true, "url": null, "_note": "Paste the Noga Production Mix endpoint from their developer portal." },
+    "ember": { "enabled": true, "entityCode": "ISR" }
+  }
+}
