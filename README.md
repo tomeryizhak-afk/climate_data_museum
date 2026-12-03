@@ -39,6 +39,6 @@ The Noga field mapping in `scripts/fetch-keyed.mjs` is a best guess until we see
 Push this folder to a public repo, then Settings → Pages → Deploy from branch → `main` / root.
 
 ## Open questions
-- "Hot day" is currently a daily max of 30°C or more (`config.json → heat.hotDayThresholdC`). Agree the definition with Ronit.
+- "Hot day" = a daily max of 33°C or more (`config.json → heat.hotDayThresholdC`), chosen by Tomer on 3 Dec 2026.
 - Walkability source: the Times of Israel 15-minute-city link in the Excel is cut off; the label links to the site home page until we have the full URL.
 - Credits: WAQI requires attribution to WAQI and the Ministry of Environmental Protection, and non-profits should email them. Open-Meteo, OWID and Ember are CC BY 4.0. The footer and sources table carry these.

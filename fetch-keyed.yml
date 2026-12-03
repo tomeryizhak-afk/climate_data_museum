@@ -12,8 +12,8 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Fetch IMS, Ministry of Environment, Noga and Ember
@@ -22,7 +22,7 @@ jobs:
           SVIVA_TOKEN: ${{ secrets.SVIVA_TOKEN }}
           NOGA_KEY: ${{ secrets.NOGA_KEY }}
           EMBER_KEY: ${{ secrets.EMBER_KEY }}
-        run: node scripts/fetch-keyed.mjs
+        run: mkdir -p data && node scripts/fetch-keyed.mjs
       - name: Commit data/keyed.json if it changed
         run: |
           git config user.name "github-actions[bot]"

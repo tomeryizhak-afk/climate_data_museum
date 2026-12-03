@@ -16,13 +16,15 @@
   "refreshMinutes": 10,
   "defaultLanguage": "en",
   "heat": {
-    "hotDayThresholdC": 31,
+    "hotDayThresholdC": 33,
     "trendStartYear": 1985,
     "station": {
       "meteostatId": "40179",
       "name": "Bet Dagan",
       "name_he": "בית דגן",
-      "_note": "Real station data, fetched daily into data/station-daily.json by the 'Fetch station data' GitHub Action (Meteostat bulk data, no key). 40179 = Bet Dagan, the IMS station with the longest record near Tel Aviv (about 8 km inland). Tel Aviv Sde Dov (40176) closed in 2019."
+      "_note": "Real station data, fetched daily into data/station-daily.json by the 'Fetch station data' GitHub Action (Meteostat bulk data, no key). 40179 = Bet Dagan, the IMS station with the longest record near Tel Aviv (about 8 km inland). Tel Aviv Sde Dov (40176) closed in 2019. If the station file stops before the last ~10 days, the page fills the rest of the period with Open-Meteo ERA5-Land estimates at the station's location and says so on the chart.",
+      "lat": 31.99,
+      "lon": 34.81
     },
     "fallbackModel": "era5_land",
     "_note": "A 'hot day' is a day whose max temperature reaches this threshold. Agree the definition with Ronit (e.g. 33°C coastal, or IMS heat-stress categories). The chart uses station data when data/station-daily.json exists, otherwise the Open-Meteo model named in fallbackModel (era5_land ≈ 9 km grid)."

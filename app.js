@@ -2,7 +2,7 @@
    Reads config.json, data/metrics.json (static layer) and data/keyed.json (written by the GitHub Action),
    then calls the browser-safe live sources directly. No build step, no libraries. */
 {
-const VERSION = '2026-12-03g';
+const VERSION = '2026-12-03h';
 console.info('[CDM] dashboard version ' + VERSION);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,7 +21,7 @@ const T = {
     all: 'All', live: 'Live', stale: 'Station last reported at', updated: 'updated', wait: 'Waiting for key', err: "Couldn't load", load: 'Loading…', off: 'Not set up', demo: 'Example value',
     ready: 'Ready, not configured', dailyJob: 'Waiting for the daily GitHub job', source: 'Source',
     notice: 'This preview can\'t call outside data sources, so the live tiles and charts show example values (marked "Example value"). Open the site from GitHub Pages or a local web server to see real live data.',
-    noData: 'No data yet', hotDays: n => `${n} hot days`, soFar: 'so far', lastBar: 'The lighter last bar is this year so far.', thresholdSub: (th, a, b, m) => `Days with a high of ${th}°C or more, ${a}–${b}. ${m.kind === 'station' ? `Measured at the ${m.name} weather station (${m.source}).` : `Modelled for Tel Aviv by ${m.name || 'ERA5'} (${m.source || 'Open-Meteo'}); station data will replace it once the daily job runs.`}`, gapNote: 'Pale bars mark years with missing days.', through: d => `Data through ${d}.`, gapTip: n => `only ${n} days recorded`,
+    noData: 'No data yet', hotDays: n => `${n} hot days`, soFar: 'so far', lastBar: 'The lighter last bar is this year so far.', thresholdSub: (th, a, b, m) => `Days with a high of ${th}°C or more, ${a}–${b}. ${m.kind === 'station' ? `Measured at the ${L(m.name)} weather station (${m.source})${m.fill ? ` through ${dateStr(m.fill.stationEnd)}; after that, ERA5-Land model estimates for the same spot (the station feed hasn't updated since)` : m.stationEnd ? ` through ${dateStr(m.stationEnd)} (the station feed hasn't updated since)` : ''}.` : `Modelled for Tel Aviv by ${m.name || 'ERA5'} (${m.source || 'Open-Meteo'}); station data will replace it once the daily job runs.`}`, gapNote: 'Pale bars mark years with missing days.', through: d => `Data through ${d}.`, gapTip: n => `only ${n} days recorded`, filledTip: n => `${n} days estimated by ERA5-Land`,
     // tiles
     weather: 'Temperature now', weatherSub: (f, h) => `Feels like ${f}°C · today's high ${h}°C`,
     waqi: 'Air quality index (stations)', waqiSub: (lvl, pm, st) => `${lvl}${pm != null ? ` · PM2.5 index ${pm}` : ''} · ${st}`,
@@ -52,7 +52,7 @@ const T = {
     all: 'הכול', live: 'חי', stale: 'עדכון אחרון מהתחנה:', updated: 'עודכן', wait: 'ממתין למפתח', err: 'הטעינה נכשלה', load: 'טוען…', off: 'לא הוגדר', demo: 'ערך לדוגמה',
     ready: 'מוכן, לא הוגדר', dailyJob: 'ממתין לעבודה היומית ב-GitHub', source: 'מקור',
     notice: 'התצוגה המקדימה הזאת לא יכולה לפנות למקורות מידע חיצוניים, ולכן האריחים והגרפים מציגים ערכים לדוגמה (מסומנים "ערך לדוגמה"). פתחו את האתר מ-GitHub Pages או משרת מקומי כדי לראות נתונים חיים.',
-    noData: 'אין עדיין נתונים', hotDays: n => `${n} ימים חמים`, soFar: 'עד כה', lastBar: 'העמודה הבהירה האחרונה היא השנה עד כה.', thresholdSub: (th, a, b, m) => `ימים שבהם הטמפרטורה המרבית הגיעה ל-\u2066${th}°C\u2069 ומעלה, \u2066${a}–${b}\u2069. ${m.kind === 'station' ? `נמדד בתחנה המטאורולוגית ${m.name} (${m.source}).` : `לפי מודל ${m.name || 'ERA5'} לתל אביב (${m.source || 'Open-Meteo'}); נתוני תחנה יחליפו אותו כשהעבודה היומית תרוץ.`}`, gapNote: 'עמודות בהירות מסמנות שנים עם ימים חסרים.', through: d => `נתונים עד ${d}.`, gapTip: n => `נרשמו רק ${n} ימים`,
+    noData: 'אין עדיין נתונים', hotDays: n => `${n} ימים חמים`, soFar: 'עד כה', lastBar: 'העמודה הבהירה האחרונה היא השנה עד כה.', thresholdSub: (th, a, b, m) => `ימים שבהם הטמפרטורה המרבית הגיעה ל-\u2066${th}°C\u2069 ומעלה, \u2066${a}–${b}\u2069. ${m.kind === 'station' ? `נמדד בתחנה המטאורולוגית ${L(m.name)} (${m.source})${m.fill ? ` עד ${dateStr(m.fill.stationEnd)}; משם והלאה הערכות של מודל ERA5-Land לאותה נקודה (התחנה לא התעדכנה מאז)` : m.stationEnd ? ` עד ${dateStr(m.stationEnd)} (התחנה לא התעדכנה מאז)` : ''}.` : `לפי מודל ${m.name || 'ERA5'} לתל אביב (${m.source || 'Open-Meteo'}); נתוני תחנה יחליפו אותו כשהעבודה היומית תרוץ.`}`, gapNote: 'עמודות בהירות מסמנות שנים עם ימים חסרים.', through: d => `נתונים עד ${d}.`, gapTip: n => `נרשמו רק ${n} ימים`, filledTip: n => `${n} ימים לפי הערכת ERA5-Land`,
     weather: 'הטמפרטורה עכשיו', weatherSub: (f, h) => `מורגשת ${f}°C · המרבית היום ${h}°C`,
     waqi: 'מדד איכות האוויר (תחנות)', waqiSub: (lvl, pm, st) => `${lvl}${pm != null ? ` · מדד PM2.5 ${pm}` : ''} · ${st}`,
     airModel: 'חלקיקים עדינים PM2.5 (מודל)', airModelSub: (p10, no2, eu) => `PM10 ${p10} · NO₂ ${no2} מק"ג/מ"ק · מדד אירופי ${eu}`,
@@ -213,12 +213,30 @@ const LOAD = {
     try {
       const st = await getSiteJSON('station-daily.json');
       if (st?.tmax?.length > 3650 && st.start) {
-        series.heatMeta = { kind: 'station', name: L({ en: st.name || H.station?.name, he: H.station?.name_he || st.name }), source: st.source || 'Meteostat' };
+        series.heatMeta = { kind: 'station', name: { en: st.name || H.station?.name, he: H.station?.name_he || st.name }, source: st.source || 'Meteostat' };
         const s0 = new Date(st.start + 'T12:00:00Z').getTime();
-        const times = st.tmax.map((_, i) => new Date(s0 + i * 864e5).toISOString().slice(0, 10));
-        const keep = times.map((d, i) => +d.slice(0, 4) >= y0 ? i : -1).filter(i => i >= 0);
+        const allT = st.tmax.map((_, i) => new Date(s0 + i * 864e5).toISOString().slice(0, 10));
+        const keep = allT.map((d, i) => +d.slice(0, 4) >= y0 ? i : -1).filter(i => i >= 0);
         let last = keep.length - 1; while (last > 0 && st.tmax[keep[last]] == null) last--;
-        return heatFrom(keep.map(i => times[i]).slice(0, last + 1), keep.map(i => st.tmax[i]).slice(0, last + 1), times[keep[last]]);
+        const times = keep.slice(0, last + 1).map(i => allT[i]), vals = keep.slice(0, last + 1).map(i => st.tmax[i]);
+        const stationEnd = times[times.length - 1];
+        // Station files can stop updating. Fill the days since then with ERA5-Land model estimates at the station, clearly labelled.
+        const fillTo = dayStr(new Date(Date.now() - 6 * 864e5));
+        let fillFrom = null;
+        if (stationEnd < dayStr(new Date(Date.now() - 10 * 864e5))) {
+          fillFrom = new Date(Date.parse(stationEnd + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+          try {
+            const slat = H.station?.lat ?? lat, slon = H.station?.lon ?? lon, key = `fill-${slat}-${slon}-${fillFrom}`;
+            let f = cache.get(key, 24 * 36e5);
+            if (!f) {
+              const r = await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${slat}&longitude=${slon}&start_date=${fillFrom}&end_date=${fillTo}&daily=temperature_2m_max&models=era5_land&timezone=${encodeURIComponent(tz())}`, 25000);
+              f = { time: r.daily.time, tmax: r.daily.temperature_2m_max }; cache.set(key, f);
+            }
+            f.time.forEach((d, i) => { if (f.tmax[i] != null && d >= fillFrom && d <= fillTo) { times.push(d); vals.push(f.tmax[i]); } });
+            series.heatMeta.fill = { from: fillFrom, to: times[times.length - 1], stationEnd };
+          } catch (e) { console.warn('[CDM] hot days: could not fill the gap after the station data', e); fillFrom = null; series.heatMeta.stationEnd = stationEnd; }
+        }
+        return heatFrom(times, vals, times[times.length - 1], series.heatMeta.fill ? fillFrom : null);
       }
     } catch (e) { console.info('[CDM] hot days: no station file yet, using the model fallback'); }
     const model = H.fallbackModel || 'era5_land';
@@ -264,17 +282,18 @@ const LOAD = {
   }
 };
 
-function heatFrom(times, tmax, end) {
-  const th = CFG.heat.hotDayThresholdC, byY = {}, cov = {}, md = end.slice(5);
+function heatFrom(times, tmax, end, fillFrom = null) {
+  const th = CFG.heat.hotDayThresholdC, byY = {}, cov = {}, filled = {}, md = end.slice(5);
   const sameStretch = {}, stretchCov = {};
   times.forEach((d, i) => {
     const y = +d.slice(0, 4), v = tmax[i]; if (v == null || !isFinite(v)) return;
     byY[y] = (byY[y] || 0) + (v >= th ? 1 : 0); cov[y] = (cov[y] || 0) + 1;
+    if (fillFrom && d >= fillFrom) filled[y] = (filled[y] || 0) + 1;
     if (d.slice(5) <= md) { sameStretch[y] = (sameStretch[y] || 0) + (v >= th ? 1 : 0); stretchCov[y] = (stretchCov[y] || 0) + 1; }
   });
   const years = Object.keys(byY).map(Number).sort((a, b) => a - b), cur = +end.slice(0, 4);
   // A past year with under 90% of its days recorded would undercount: mark it as incomplete.
-  series.heat = years.map(y => ({ y, n: byY[y], partial: y === cur, gap: y !== cur && cov[y] < 329, days: cov[y] }));
+  series.heat = years.map(y => ({ y, n: byY[y], partial: y === cur, gap: y !== cur && cov[y] < 329, days: cov[y], filled: filled[y] || 0 }));
   const full = years.filter(y => y !== cur && cov[y] >= 329);
   const base = full.slice(0, 10);
   const avg = base.length ? base.reduce((s, y) => s + (sameStretch[y] || 0), 0) / base.length : null;
@@ -361,7 +380,7 @@ function tipAt(fig, html, x, y) {
 }
 function drawHeat() {
   const fig = $('#heatFig'), s = fig.querySelector('svg'), data = series.heat; const W = fig.clientWidth, H = fig.clientHeight;
-  const th = CFG?.heat?.hotDayThresholdC ?? 30;
+  const th = CFG?.heat?.hotDayThresholdC ?? 33;
   if (!data || !data.length) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" opacity=".7" font-size="15">${esc(S.hotdays?.st === 'err' ? t('err') : t('load'))}</text>`; return; }
   const hm = series.heatMeta || {}; $('#heatSub').textContent = t('thresholdSub', th, data[0].y, data[data.length - 1].y, hm) + (series.heatEnd ? ` ${t('through', dateStr(series.heatEnd))}` : '') + (data[data.length - 1].partial ? ` ${t('lastBar')}` : '') + (data.some(d => d.gap) ? ` ${t('gapNote')}` : '') + (demo ? ` ${t('demo')}.` : '');
   const m = { l: 34, r: 8, t: 22, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
@@ -375,13 +394,14 @@ function drawHeat() {
   data.forEach((d, i) => {
     const h = Math.max(0, ih - (Y(d.n) - m.t)), x = X(i) + gap / 2, w = Math.max(1, bw - gap), r = Math.min(4, w / 2);
     const col = d.partial || d.gap ? 'var(--heatSoft)' : 'var(--heat)';
+    if (h <= 0 && d.partial) g += `<rect x="${x}" y="${m.t + ih - 2}" width="${w}" height="2" fill="${col}"/><text x="${X(i) + bw / 2}" y="${m.t + ih - 6}" text-anchor="middle" font-size="12" fill="currentColor">0</text>`;
     if (h > 0) g += `<path d="M${x},${m.t + ih} v${-(h - r)} q0,${-r} ${r},${-r} h${w - 2 * r} q${r},0 ${r},${r} v${h - r} z" fill="${col}"/>`;
     if (d.y % every === 0) g += `<text x="${X(i) + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75">${d.y}</text>`;
   });
   const md = data[maxI], ax = Math.min(Math.max(X(maxI) + bw / 2, m.l + 30), W - m.r - 30); g += `<text x="${ax}" y="${Y(md.n) - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${md.y}: ${md.n}</text>`;
   data.forEach((d, i) => g += `<rect class="hit" data-i="${i}" x="${X(i)}" y="${m.t}" width="${bw}" height="${ih}" fill="transparent"/>`);
   s.innerHTML = g;
-  s.onpointermove = e => { const i = e.target.dataset?.i; if (i == null) return; const d = data[i]; tipAt(fig, `<b>${d.y}</b>: ${esc(t('hotDays', d.n))}${d.partial ? ` (${esc(t('soFar'))})` : ''}${d.gap ? ` (${esc(t('gapTip', d.days))})` : ''}`, X(+i) + bw / 2, Y(d.n)); };
+  s.onpointermove = e => { const i = e.target.dataset?.i; if (i == null) return; const d = data[i]; tipAt(fig, `<b>${d.y}</b>: ${esc(t('hotDays', d.n))}${d.partial ? ` (${esc(t('soFar'))})` : ''}${d.gap ? ` (${esc(t('gapTip', d.days))})` : ''}${d.filled ? ` · ${esc(t('filledTip', d.filled))}` : ''}`, X(+i) + bw / 2, Y(d.n)); };
   s.onpointerleave = () => fig.querySelector('.tip').style.opacity = 0;
 }
 function drawRenew() {

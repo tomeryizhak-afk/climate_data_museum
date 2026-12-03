@@ -1,10 +1,10 @@
 // Fetches the sources that need private keys and writes data/keyed.json for the dashboard.
 // Runs in GitHub Actions (see .github/workflows/fetch-keyed.yml). Node 20+, no dependencies.
 // A source is fetched only when its secret is set; if a fetch fails, the previous value is kept.
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const cfg = JSON.parse(await readFile('config.json', 'utf8'));
-const out = JSON.parse(await readFile('data/keyed.json', 'utf8').catch(() => '{"sources":{}}'));
+const out = JSON.parse(await readFile('data/keyed.json', 'utf8').catch(() => readFile('keyed.json', 'utf8')).catch(() => '{"sources":{}}'));
 out.sources ??= {};
 const env = process.env;
 const now = new Date().toISOString();
@@ -71,4 +71,5 @@ for (const [id, fn] of Object.entries(jobs)) {
   catch (e) { console.error(`${id}: ${e.message} (keeping previous value)`); }
 }
 if (changed) out.updated = now;
+await mkdir('data', { recursive: true });
 await writeFile('data/keyed.json', JSON.stringify(out, null, 2) + '\n');
