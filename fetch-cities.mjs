@@ -10,6 +10,8 @@ const env = process.env, now = new Date().toISOString();
 const readJSON = f => readFile(f, 'utf8').then(JSON.parse).catch(() => null);
 const out = await readJSON('data/cities.json') ?? {};
 out.cities ??= {};
+// Fill any value missing there from a cities.json at the top of the repository, if there is one.
+for (const [id, old] of Object.entries((await readJSON('cities.json'))?.cities ?? {})) out.cities[id] = { ...old, ...out.cities[id] };
 const city = id => cfg.cities.find(c => c.id === id);
 const hide = s => String(s).replace(/((?:api_)?key=)[^&\s]+/gi, '$1…');
 
@@ -18,7 +20,24 @@ async function get(url, opt = {}) {
   if (!r.ok) throw new Error(`HTTP ${r.status} for ${hide(url)}`);
   return r;
 }
-const json = async (url, opt) => (await get(url, opt)).json();
+// Reads JSON, and tries again after each wait when the answer is an error, empty, cut off or fails `check`.
+async function json(url, opt, { waits = [5], check = () => true } = {}) {
+  for (let i = 0; ; i++) {
+    let info = '';
+    try {
+      const r = await get(url, opt), text = await r.text();
+      info = ` (HTTP ${r.status}, ${text.length} characters, cache: ${r.headers.get('x-cache') ?? 'n/a'})`;
+      const j = JSON.parse(text);
+      if (!check(j)) throw new Error('the answer holds no data');
+      return j;
+    } catch (e) {
+      const msg = hide(e.message) + info;
+      if (i >= waits.length) throw new Error(`${msg}, after ${i + 1} tries`);
+      console.log(`${hide(url).split('?')[0]}: ${msg}, trying again in ${waits[i]} s`);
+      await new Promise(done => setTimeout(done, waits[i] * 1000));
+    }
+  }
+}
 const num = v => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 const inBox = (b, lat, lon) => lat >= b.latMin && lat <= b.latMax && lon >= b.lonMin && lon <= b.lonMax;
 
@@ -62,7 +81,9 @@ const ember = async id => {
 
 const jobs = [
   ['new-york', 'power', null, async () => {   // New York State grid operator, 5-minute fuel mix
-    const d = (await json('https://www.nyiso.com/o/oasis-rest/oasis/currentfuel/line-current')).data;
+    // This feed sometimes answers with nothing at all, so it gets five tries over about two minutes.
+    const d = (await json('https://www.nyiso.com/o/oasis-rest/oasis/currentfuel/line-current', { headers: { 'Cache-Control': 'no-cache' } },
+      { waits: [5, 15, 30, 60], check: j => j.data?.length > 0 })).data;
     const at = d.map(x => x.timeStamp).sort().at(-1), mix = {};
     for (const x of d) if (x.timeStamp === at) mix[x.fuelCategory] = Math.max(0, x.genMWh);
     const total = Object.values(mix).reduce((a, b) => a + b, 0); if (!total) throw new Error('empty fuel mix');
