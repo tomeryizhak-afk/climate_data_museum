@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tel Aviv climate, live</title>
+<title>Climate Data Museum, live</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a museum wall that reads like a good newspaper graphics desk, calm and exact.
    IDEA: gallery wall labels beside working instruments: each metric is an exhibit label, each live feed a gauge.
-   PICTURE: the hot-days-per-year bar strip, Tel Aviv's warming made visible, in the first screen.
+   PICTURE: the hot-days-per-year bar strip for the chosen city, in the first screen.
    COLOUR and TYPE: Tel Aviv sand ground, Mediterranean blue band, heat orange accent. Heebo for Hebrew and Latin.
    LAYOUT: blue hero band (title, live readouts, heat chart), then live gauges, energy chart, exhibit labels, sources. */
 :root{color-scheme:light dark;
@@ -31,6 +31,10 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:800
 .lede{margin:0;color:var(--seaMuted);max-width:62ch}
 .btn{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .btn:focus-visible,.chip-btn:focus-visible,a:focus-visible{outline:3px solid var(--heat);outline-offset:2px}
+.cities{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.city-btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--seaMuted);background:transparent;color:var(--seaInk);cursor:pointer}
+.city-btn[aria-pressed=true]{background:var(--seaInk);color:#0b3e56;border-color:var(--seaInk)}
+.city-btn:focus-visible{outline:3px solid var(--heat);outline-offset:2px}
 .now{display:flex;flex-wrap:wrap;gap:2px;margin:28px 0 24px;background:rgba(255,255,255,.18);border-radius:14px;overflow:hidden}
 .now div{flex:1 1 150px;background:var(--sea);padding:14px 16px}
 .now b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -50,7 +54,7 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:800
 .tile .src{margin-top:auto;padding-top:8px;font-size:13px;color:var(--muted)}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
 .st::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
-.st.live{color:var(--good)}.st.wait{color:var(--wait)}.st.err{color:var(--bad)}.st.off{color:var(--muted)}.st.demo{color:var(--warn)}
+.st.jobWait{color:var(--wait)}.st.live{color:var(--good)}.st.wait{color:var(--wait)}.st.err{color:var(--bad)}.st.off{color:var(--muted)}.st.demo{color:var(--warn)}
 .st.load{color:var(--muted)}
 .lvl{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;border:1.5px solid currentColor}
 .sec-head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
@@ -88,6 +92,7 @@ footer{color:var(--muted);font-size:14px}
 </head>
 <body>
 <header class="band hero"><div class="wrap">
+  <div class="cities" id="cities" role="group" aria-label="City"></div>
   <div class="top">
     <div>
       <h1 data-t="title">Tel Aviv's climate, right now</h1>
@@ -127,12 +132,12 @@ footer{color:var(--muted);font-size:14px}
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="sec-head"><h2 data-t="srcH">Sources and status</h2><p data-t="srcP">Where every live number comes from. Please keep these credits visible.</p></div>
   <table class="stack"><thead><tr><th data-t="thSrc">Source</th><th data-t="thWhat">Feeds</th><th data-t="thSt">Status</th><th data-t="thLic">Credit / licence</th></tr></thead><tbody id="srcRows"></tbody></table>
-  <details><summary data-t="howH">How to switch on IMS, Ministry of Environment, Noga and Ember</summary>
-    <div data-t="howB" data-html="1"></div>
+  <details id="how"><summary id="howSum">How to switch on the tiles that wait for a key</summary>
+    <div id="howBody"></div>
   </details>
 </div></section>
 </main>
 <footer class="band" style="padding-top:0"><div class="wrap" id="foot"></div></footer>
-<script src="app.js?v=2026-12-03i"></script>
+<script src="app.js?v=2026-12-24a"></script>
 </body>
 </html>

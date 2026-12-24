@@ -1,5 +1,5 @@
 {
-  "_note": "Edit this file to change settings. Only browser-safe (public) tokens belong here. Secret keys for IMS, the Ministry of Environmental Protection, Noga and Ember go in GitHub Actions secrets; a scheduled job writes their results to data/keyed.json.",
+  "_note": "Edit this file to change settings. Only browser-safe (public) tokens belong here. Secret keys for IMS, the Ministry of Environmental Protection, Noga and Ember go in GitHub Actions secrets; a scheduled job writes their results to data/keyed.json. The settings above 'cities' are Tel Aviv's and the defaults; each entry in 'cities' overrides them for one city.",
   "location": {
     "name": "Tel Aviv",
     "name_he": "תל אביב",
@@ -91,5 +91,182 @@
       "enabled": true,
       "entityCode": "ISR"
     }
-  }
+  },
+  "defaultCity": "tel-aviv",
+  "cities": [
+    {
+      "id": "tel-aviv",
+      "name": "Tel Aviv",
+      "name_he": "תל אביב",
+      "country": "Israel",
+      "country_he": "ישראל",
+      "owid": {
+        "entity": "Israel"
+      }
+    },
+    {
+      "id": "new-york",
+      "name": "New York",
+      "name_he": "ניו יורק",
+      "country": "the US",
+      "country_he": "ארה\"ב",
+      "location": {
+        "name": "New York",
+        "name_he": "ניו יורק",
+        "lat": 40.7128,
+        "lon": -74.006,
+        "timezone": "America/New_York",
+        "bbox": {
+          "latMin": 40.49,
+          "latMax": 40.92,
+          "lonMin": -74.27,
+          "lonMax": -73.68
+        }
+      },
+      "owid": {
+        "entity": "United States"
+      },
+      "emberCode": "USA",
+      "waqi": {
+        "feed": "newyork"
+      },
+      "heat": {
+        "station": {
+          "ghcnId": "USW00094728",
+          "name": "Central Park",
+          "name_he": "סנטרל פארק",
+          "lat": 40.7789,
+          "lon": -73.9692
+        },
+        "season": false
+      },
+      "metricsFile": "metrics-new-york.json",
+      "tiles": [
+        "weather",
+        "waqi",
+        "airModel",
+        "hotdays",
+        "renew",
+        "power",
+        "busesRt",
+        "bikes",
+        "nature",
+        "trees",
+        "beach",
+        "recycling",
+        "ember"
+      ],
+      "citybikes": {
+        "networkId": "citi-bike-nyc",
+        "label": "Citi Bikes free",
+        "label_he": "אופני Citi Bike פנויים"
+      }
+    },
+    {
+      "id": "paris",
+      "name": "Paris",
+      "name_he": "פריז",
+      "country": "France",
+      "country_he": "צרפת",
+      "location": {
+        "name": "Paris",
+        "name_he": "פריז",
+        "lat": 48.8566,
+        "lon": 2.3522,
+        "timezone": "Europe/Paris",
+        "bbox": {
+          "latMin": 48.81,
+          "latMax": 48.91,
+          "lonMin": 2.22,
+          "lonMax": 2.47
+        }
+      },
+      "owid": {
+        "entity": "France"
+      },
+      "emberCode": "FRA",
+      "waqi": {
+        "feed": "paris"
+      },
+      "heat": {
+        "station": {
+          "ghcnId": "FRM00007149",
+          "name": "Orly",
+          "name_he": "אורלי",
+          "lat": 48.7167,
+          "lon": 2.3842
+        },
+        "season": false
+      },
+      "metricsFile": "metrics-paris.json",
+      "tiles": [
+        "weather",
+        "waqi",
+        "airModel",
+        "hotdays",
+        "renew",
+        "power",
+        "bikes",
+        "nature",
+        "trees",
+        "ember"
+      ],
+      "citybikes": {
+        "networkId": "velib",
+        "label": "Vélib' bikes free",
+        "label_he": "אופני Vélib' פנויים"
+      }
+    },
+    {
+      "id": "sydney",
+      "name": "Sydney",
+      "name_he": "סידני",
+      "country": "Australia",
+      "country_he": "אוסטרליה",
+      "location": {
+        "name": "Sydney",
+        "name_he": "סידני",
+        "lat": -33.8688,
+        "lon": 151.2093,
+        "timezone": "Australia/Sydney",
+        "bbox": {
+          "latMin": -34.05,
+          "latMax": -33.57,
+          "lonMin": 150.9,
+          "lonMax": 151.36
+        }
+      },
+      "owid": {
+        "entity": "Australia"
+      },
+      "emberCode": "AUS",
+      "waqi": {
+        "feed": "sydney"
+      },
+      "heat": {
+        "station": {
+          "ghcnId": "ASN00066037",
+          "name": "Sydney Airport",
+          "name_he": "נמל התעופה סידני",
+          "lat": -33.9465,
+          "lon": 151.1731
+        },
+        "season": true
+      },
+      "metricsFile": "metrics-sydney.json",
+      "tiles": [
+        "weather",
+        "waqi",
+        "airModel",
+        "hotdays",
+        "renew",
+        "power",
+        "nswAir",
+        "beach",
+        "busesRt",
+        "nature",
+        "ember"
+      ]
+    }
+  ]
 }

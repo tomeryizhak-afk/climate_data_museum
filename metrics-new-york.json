@@ -1,0 +1,388 @@
+{
+ "_note": "Exhibit cards for this city. Same format as metrics.json.",
+ "updated": "2026-12-24",
+ "metrics": [
+  {
+   "id": "heat",
+   "category": {
+    "en": "Climate",
+    "he": "אקלים"
+   },
+   "title": {
+    "en": "Heatwave days",
+    "he": "ימי שרב"
+   },
+   "headline": {
+    "value": "41.1°C",
+    "label": {
+     "en": "Central Park's record high, 9 July 1936",
+     "he": "שיא החום בסנטרל פארק, 9 ביולי 1936"
+    }
+   },
+   "data": {
+    "en": "Days of 32°C or more in Central Park averaged 21 a year in 1985–1994 and 18 a year in 2016–2025, with no clear rise. The busiest years since 1985 were 1991 and 1993, with 39 each.",
+    "he": "בסנטרל פארק נרשמו בממוצע 21 ימים בשנה של 32°C ומעלה ב-1985–1994 ו-18 ב-2016–2025, בלי עלייה ברורה. השיא מאז 1985: 39 ימים, ב-1991 וב-1993."
+   },
+   "sources": [
+    {
+     "name": "NOAA GHCN-Daily",
+     "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/USW00094728.csv"
+    }
+   ],
+   "facts": [
+    {
+     "en": "The Central Park weather record goes back to 1869, one of the longest in this museum.",
+     "he": "מדידות מזג האוויר בסנטרל פארק נמשכות מאז 1869, מהסדרות הארוכות במוזיאון.",
+     "source": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/USW00094728.csv"
+    }
+   ],
+   "live": [
+    "heatTrend",
+    "weather"
+   ]
+  },
+  {
+   "id": "air",
+   "category": {
+    "en": "Environment",
+    "he": "סביבה"
+   },
+   "title": {
+    "en": "Air quality (factories too)",
+    "he": "איכות אוויר (כולל מפעלים)"
+   },
+   "headline": {
+    "value": "−36%",
+    "label": {
+     "en": "drop in New York's average PM2.5 between 2009 and 2024",
+     "he": "ירידה בריכוז הממוצע של PM2.5 בניו יורק בין 2009 ל-2024"
+    }
+   },
+   "data": {
+    "en": "The city's own street-level survey, running since 2008, shows fine particles falling by about 0.3 μg/m³ a year.",
+    "he": "סקר האוויר העירוני, שנמדד בגובה הרחוב, מראה ירידה של כ-0.3 מק\"ג/מ\"ק בשנה בחלקיקים העדינים."
+   },
+   "sources": [
+    {
+     "name": "NYC Community Air Survey",
+     "url": "https://a816-dohbesp.nyc.gov/INDICATORPUBLIC/data-features/NYCCAS"
+    }
+   ],
+   "facts": [
+    {
+     "en": "Sitting in traffic jams exposes you to 140% MORE air pollution inside your car than outside! One hour daily in traffic = smoking 180 cigarettes per year. Roll down those windows? Think again.",
+     "he": "בפקק, האוויר בתוך הרכב מזוהם ב-140% יותר מבחוץ! שעה ביום בפקקים = עישון 180 סיגריות בשנה. לפתוח חלון? תחשבו שוב.",
+     "source": "https://inews.co.uk/essentials/lifestyle/cars/car-news/commuter-pollution-traffic-smoking-180-cigarettes-a-year-221763"
+    }
+   ],
+   "live": [
+    "waqi",
+    "airModel"
+   ]
+  },
+  {
+   "id": "energy",
+   "category": {
+    "en": "Energy",
+    "he": "אנרגיה"
+   },
+   "title": {
+    "en": "Renewable electricity share",
+    "he": "חלק החשמל מאנרגיה מתחדשת"
+   },
+   "headline": {
+    "value": "25.6%",
+    "label": {
+     "en": "of US electricity came from renewables in 2025. EU average: 47.7%",
+     "he": "מהחשמל בארה\"ב הגיע ממקורות מתחדשים ב-2025. ממוצע האיחוד האירופי: 47.7%"
+    }
+   },
+   "data": {
+    "en": "United States 2025: 25.6% renewable, of which solar was 8.6 points. Nuclear added another 17.4%.",
+    "he": "ארה\"ב 2025: 25.6% ממקורות מתחדשים, מתוכם 8.6 נקודות אחוז מהשמש. אנרגיה גרעינית הוסיפה עוד 17.4%."
+   },
+   "sources": [
+    {
+     "name": "Our World in Data",
+     "url": "https://ourworldindata.org/grapher/share-electricity-renewables"
+    }
+   ],
+   "facts": [
+    {
+     "en": "In March 2025, clean energy produced more than half of all US electricity for the first time in history.",
+     "he": "במרץ 2025, לראשונה בהיסטוריה, אנרגיה נקייה ייצרה יותר ממחצית החשמל בארה\"ב.",
+     "source": "https://www.dogood.energy/insights/clean-energy-leads-2025-whats-next"
+    }
+   ],
+   "live": [
+    "owid",
+    "power",
+    "ember"
+   ]
+  },
+  {
+   "id": "transport",
+   "category": {
+    "en": "Mobility",
+    "he": "תחבורה"
+   },
+   "title": {
+    "en": "Public transport availability",
+    "he": "זמינות תחבורה ציבורית"
+   },
+   "headline": {
+    "value": "~1.3B",
+    "label": {
+     "en": "subway trips in 2025, up 7% on 2024",
+     "he": "נסיעות ברכבת התחתית ב-2025, עלייה של 7% לעומת 2024"
+    }
+   },
+   "data": {
+    "en": "Nearly 1.3 billion subway trips and nearly 440 million bus trips in 2025. The subway is at 85% of its pre-pandemic level.",
+    "he": "כמעט 1.3 מיליארד נסיעות ברכבת התחתית וכמעט 440 מיליון באוטובוסים ב-2025. הרכבת התחתית נמצאת ב-85% מהרמה שלפני הקורונה."
+   },
+   "sources": [
+    {
+     "name": "New York State: MTA in 2025",
+     "url": "https://www.governor.ny.gov/news/governor-hochul-highlights-record-breaking-year-performance-and-ridership-mta-2025"
+    }
+   ],
+   "facts": [
+    {
+     "en": "London went from 30 zero-emission buses in 2016 to over 2,000 in 2025, the largest zero-emission bus fleet in Western Europe. TfL estimates this will save 5 million tonnes of carbon over two decades.",
+     "he": "בלונדון היו 30 אוטובוסים אפס-פליטות ב-2016 ויותר מ-2,000 ב-2025, הצי הגדול במערב אירופה. לפי TfL זה יחסוך 5 מיליון טונות פחמן בעשרים שנה.",
+     "source": "https://tfl.gov.uk/info-for/media/press-releases/2025/june/london-hits-a-new-green-milestone-as-more-than-2-000-zero-emission-buses-now-on-capital-s-roads"
+    }
+   ],
+   "live": [
+    "busesRt"
+   ]
+  },
+  {
+   "id": "walk",
+   "category": {
+    "en": "Mobility",
+    "he": "תחבורה"
+   },
+   "title": {
+    "en": "Getting around by bike",
+    "he": "רכיבה על אופניים"
+   },
+   "headline": {
+    "value": "2,487",
+    "label": {
+     "en": "Citi Bike stations across the network (December 2026)",
+     "he": "תחנות Citi Bike ברחבי הרשת (דצמבר 2026)"
+    }
+   },
+   "data": {
+    "en": "Just under 35,000 bikes were parked and ready to ride when we counted on 24 December 2026.",
+    "he": "כמעט 35,000 זוגות אופניים עמדו פנויים כשספרנו ב-24 בדצמבר 2026."
+   },
+   "sources": [
+    {
+     "name": "CityBikes",
+     "url": "https://citybik.es/"
+    }
+   ],
+   "facts": [],
+   "live": [
+    "bikes"
+   ]
+  },
+  {
+   "id": "trees",
+   "category": {
+    "en": "Climate / Environment",
+    "he": "אקלים / סביבה"
+   },
+   "title": {
+    "en": "Tree canopy cooling: green lungs",
+    "he": "צל עצים: הריאות הירוקות"
+   },
+   "headline": {
+    "value": "13.5%",
+    "label": {
+     "en": "New York's Green View Index: the greenery visible at street level",
+     "he": "מדד הנוף הירוק של ניו יורק: שיעור הצמחייה הנראית מגובה הרחוב"
+    }
+   },
+   "data": {
+    "en": "NYC Parks maps every tree it looks after: about 900,000 were standing in December 2026.",
+    "he": "מחלקת הפארקים ממפה כל עץ שבאחריותה: כ-900,000 עצים עומדים נכון לדצמבר 2026."
+   },
+   "sources": [
+    {
+     "name": "MIT Treepedia",
+     "url": "https://senseable.mit.edu/treepedia"
+    },
+    {
+     "name": "NYC Parks Forestry Tree Points",
+     "url": "https://data.cityofnewyork.us/d/hn5i-inap"
+    }
+   ],
+   "facts": [
+    {
+     "en": "A 2025 study found that increasing tree cover to 30% in European cities could have saved 1.16 million lives from heat between 2000 and 2019. A single mature tree provides cooling equal to 10 air conditioners running 20 hours a day!",
+     "he": "מחקר מ-2025 מצא שהגדלת כיסוי העצים ל-30% בערי אירופה הייתה יכולה להציל 1.16 מיליון בני אדם ממוות מחום בין 2000 ל-2019. עץ בוגר אחד מקרר כמו 10 מזגנים שפועלים 20 שעות ביממה!",
+     "source": "https://www.euronews.com/2025/05/02/planting-more-trees-in-cities-could-have-saved-11-million-lives-in-two-decades-study-sugge"
+    }
+   ],
+   "live": [
+    "trees",
+    "nature"
+   ]
+  },
+  {
+   "id": "sea",
+   "category": {
+    "en": "Environment",
+    "he": "סביבה"
+   },
+   "title": {
+    "en": "Sea water quality",
+    "he": "איכות מי הים"
+   },
+   "headline": {
+    "value": "10.6%",
+    "label": {
+     "en": "of beach water samples were over the bacteria limit in 2026",
+     "he": "מדגימות מי החופים חרגו מתקן החיידקים ב-2026"
+    }
+   },
+   "data": {
+    "en": "157 of 1,486 samples in 2026 were above 104 enterococci per 100 ml. In 2023 it was 12.2%.",
+    "he": "157 מתוך 1,486 דגימות ב-2026 היו מעל 104 חיידקי אנטרוקוק ל-100 מ\"ל. ב-2023 השיעור היה 12.2%."
+   },
+   "sources": [
+    {
+     "name": "NYC Health beach water samples",
+     "url": "https://data.cityofnewyork.us/d/2xir-kwzz"
+    },
+    {
+     "name": "Beach report 2023",
+     "url": "https://www.nyc.gov/assets/doh/downloads/pdf/beach/beach-report-2023.pdf"
+    }
+   ],
+   "facts": [],
+   "live": [
+    "beach"
+   ]
+  },
+  {
+   "id": "water",
+   "category": {
+    "en": "Water",
+    "he": "מים"
+   },
+   "title": {
+    "en": "Tap water quality",
+    "he": "איכות מי הברז"
+   },
+   "headline": {
+    "value": "91%",
+    "label": {
+     "en": "of New York's tap water arrives unfiltered from the Catskill and Delaware watersheds",
+     "he": "ממי הברז בניו יורק מגיעים בלי סינון מאגני קטסקיל ודלאוור"
+    }
+   },
+   "data": {
+    "en": "About 1 billion gallons (3.8 billion litres) a day for 8.8 million residents. The city ran more than 573,300 tests in 2025.",
+    "he": "כמיליארד גלונים (3.8 מיליארד ליטר) ביום ל-8.8 מיליון תושבים. העירייה ביצעה יותר מ-573,300 בדיקות ב-2025."
+   },
+   "sources": [
+    {
+     "name": "NYC water quality report 2025",
+     "url": "https://www.nyc.gov/assets/dep/downloads/pdf/water/drinking-water/drinking-water-supply-quality-report/2025-drinking-water-supply-quality-report.pdf"
+    }
+   ],
+   "facts": [
+    {
+     "en": "It takes 3 times more water to produce a plastic water bottle than the water it holds: a 1-liter bottle needs up to 3 liters to make. Bottled water uses up to 2,000 times more energy than tap water.",
+     "he": "לייצור בקבוק מים מפלסטיק נדרשים פי 3 יותר מים ממה שהוא מכיל: בקבוק של ליטר דורש עד 3 ליטרים. מים בבקבוק צורכים עד פי 2,000 יותר אנרגיה ממי ברז.",
+     "source": "https://pacinst.org/press_center/press_releases/bottled_water_0209.html"
+    }
+   ],
+   "live": []
+  },
+  {
+   "id": "waste",
+   "category": {
+    "en": "Waste",
+    "he": "פסולת"
+   },
+   "title": {
+    "en": "Recycling",
+    "he": "מיחזור"
+   },
+   "headline": {
+    "value": "20.4%",
+    "label": {
+     "en": "of what New York collected in November 2026 was sorted for recycling or composting",
+     "he": "מהפסולת שנאספה בניו יורק בנובמבר 2026 הופרדה למיחזור או לקומפוסט"
+    }
+   },
+   "data": {
+    "en": "Paper, metal, glass, plastic and organics, as a share of all waste collected by the Department of Sanitation.",
+    "he": "נייר, מתכת, זכוכית, פלסטיק ופסולת אורגנית, כחלק מכלל הפסולת שאספה מחלקת התברואה."
+   },
+   "sources": [
+    {
+     "name": "DSNY monthly tonnage",
+     "url": "https://data.cityofnewyork.us/d/ebb7-mvp5"
+    }
+   ],
+   "facts": [
+    {
+     "en": "Japan produces only 326 kg of waste per person a year, almost half of Israel's 650 kg! South Korea recycles and composts 52–60% of municipal waste, a global leader.",
+     "he": "ביפן נוצרים רק 326 ק\"ג פסולת לנפש בשנה, כמעט חצי מ-650 הק\"ג בישראל! דרום קוריאה ממחזרת ומקמפסטת 52%–60% מהפסולת העירונית, מובילה עולמית.",
+     "source": "https://www.sensoneo.com/global-waste-index/2025/"
+    }
+   ],
+   "live": [
+    "recycling"
+   ]
+  },
+  {
+   "id": "fashion",
+   "category": {
+    "en": "Fashion",
+    "he": "אופנה"
+   },
+   "title": {
+    "en": "Fast-fashion waste",
+    "he": "פסולת אופנה מהירה"
+   },
+   "headline": {
+    "value": "~92M t",
+    "label": {
+     "en": "of textile waste a year worldwide; ~11 kg per person discarded in the EU",
+     "he": "פסולת טקסטיל בשנה בעולם; כ-11 ק\"ג לאדם נזרקים באיחוד האירופי"
+    }
+   },
+   "data": {
+    "en": "~92 million tonnes of textile waste globally each year; ~11 kg per person discarded in the EU.",
+    "he": "כ-92 מיליון טונות פסולת טקסטיל בעולם בכל שנה; כ-11 ק\"ג לאדם נזרקים באיחוד האירופי."
+   },
+   "sources": [
+    {
+     "name": "Sustainable Atlas",
+     "url": "https://sustainableatlas.org/post/data-story-global-textile-waste-flows-recycling-rates-fast-fashion-impact-1758"
+    }
+   ],
+   "facts": [
+    {
+     "en": "Every second, a garbage truck's worth of clothing is burned or landfilled. Wear each piece just 10 more times and you cut its carbon footprint by 14%!",
+     "he": "בכל שנייה, משאית זבל מלאה בבגדים נשרפת או מוטמנת. לבשו כל פריט עוד 10 פעמים, וטביעת הפחמן שלו תרד ב-14%!",
+     "source": "https://news.un.org/en/story/2025/03/1161636"
+    },
+    {
+     "en": "Ghana, one of the top destinations for discarded fast fashion, receives 15 million pieces of used clothing each week.",
+     "he": "גאנה, אחד היעדים המרכזיים של בגדי אופנה מהירה זרוקים, מקבלת 15 מיליון פריטי לבוש משומשים בכל שבוע.",
+     "source": "https://time.com/7307662/ghana-africa-fast-fashion-waste-pollution/"
+    }
+   ],
+   "live": []
+  }
+ ]
+}

@@ -1,0 +1,382 @@
+{
+ "_note": "Exhibit cards for this city. Same format as metrics.json.",
+ "updated": "2026-12-24",
+ "metrics": [
+  {
+   "id": "heat",
+   "category": {
+    "en": "Climate",
+    "he": "אקלים"
+   },
+   "title": {
+    "en": "Heatwave days",
+    "he": "ימי שרב"
+   },
+   "headline": {
+    "value": "42.6°C",
+    "label": {
+     "en": "Paris's record high, at Montsouris on 25 July 2019",
+     "he": "שיא החום של פריז, תחנת מונסורי, 25 ביולי 2019"
+    }
+   },
+   "data": {
+    "en": "At Orly, days of 32°C or more rose from about 4 a year in 1985–1994 to about 10 in 2016–2025. By the end of October, 2026 already had 39. No earlier year since 1985 had more than 16.",
+    "he": "באורלי עלה מספר הימים של 32°C ומעלה מכ-4 בשנה ב-1985–1994 לכ-10 ב-2016–2025. עד סוף אוקטובר 2026 כבר נרשמו 39. בשום שנה קודמת מאז 1985 לא היו יותר מ-16."
+   },
+   "sources": [
+    {
+     "name": "NOAA: Paris-Montsouris",
+     "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/FRM00007156.csv"
+    },
+    {
+     "name": "NOAA: Orly",
+     "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/FRM00007149.csv"
+    }
+   ],
+   "facts": [],
+   "live": [
+    "heatTrend",
+    "weather"
+   ]
+  },
+  {
+   "id": "air",
+   "category": {
+    "en": "Environment",
+    "he": "סביבה"
+   },
+   "title": {
+    "en": "Air quality (factories too)",
+    "he": "איכות אוויר (כולל מפעלים)"
+   },
+   "headline": {
+    "value": "−25%",
+    "label": {
+     "en": "or more: the fall in Paris's background PM2.5 from 2014 to 2025",
+     "he": "ואף יותר: הירידה בריכוז הרקע של PM2.5 בפריז מ-2014 עד 2025"
+    }
+   },
+   "data": {
+    "en": "The air is cleaner, but every Parisian still lives above the World Health Organization guideline of 5 μg/m³.",
+    "he": "האוויר נקי יותר, אבל כל תושבי פריז עדיין חיים מעל הסף של ארגון הבריאות העולמי, 5 מק\"ג/מ\"ק."
+   },
+   "sources": [
+    {
+     "name": "Airparif: Paris 2025",
+     "url": "https://www.airparif.fr/sites/default/files/document_publication/Bilan_QA_75_2025_BP.pdf"
+    }
+   ],
+   "facts": [
+    {
+     "en": "Sitting in traffic jams exposes you to 140% MORE air pollution inside your car than outside! One hour daily in traffic = smoking 180 cigarettes per year. Roll down those windows? Think again.",
+     "he": "בפקק, האוויר בתוך הרכב מזוהם ב-140% יותר מבחוץ! שעה ביום בפקקים = עישון 180 סיגריות בשנה. לפתוח חלון? תחשבו שוב.",
+     "source": "https://inews.co.uk/essentials/lifestyle/cars/car-news/commuter-pollution-traffic-smoking-180-cigarettes-a-year-221763"
+    }
+   ],
+   "live": [
+    "waqi",
+    "airModel"
+   ]
+  },
+  {
+   "id": "energy",
+   "category": {
+    "en": "Energy",
+    "he": "אנרגיה"
+   },
+   "title": {
+    "en": "Renewable electricity share",
+    "he": "חלק החשמל מאנרגיה מתחדשת"
+   },
+   "headline": {
+    "value": "26.1%",
+    "label": {
+     "en": "of French electricity came from renewables in 2025. EU average: 47.7%",
+     "he": "מהחשמל בצרפת הגיע ממקורות מתחדשים ב-2025. ממוצע האיחוד האירופי: 47.7%"
+    }
+   },
+   "data": {
+    "en": "France's power is low-carbon mainly because of nuclear: 68.8% in 2025. Nuclear is not counted as renewable.",
+    "he": "החשמל בצרפת דל פחמן בעיקר בזכות אנרגיה גרעינית: 68.8% ב-2025. אנרגיה גרעינית לא נחשבת מתחדשת."
+   },
+   "sources": [
+    {
+     "name": "Our World in Data",
+     "url": "https://ourworldindata.org/grapher/share-electricity-renewables"
+    },
+    {
+     "name": "OWID energy data",
+     "url": "https://github.com/owid/energy-data"
+    }
+   ],
+   "facts": [],
+   "live": [
+    "owid",
+    "power",
+    "ember"
+   ]
+  },
+  {
+   "id": "transport",
+   "category": {
+    "en": "Mobility",
+    "he": "תחבורה"
+   },
+   "title": {
+    "en": "Public transport availability",
+    "he": "זמינות תחבורה ציבורית"
+   },
+   "headline": {
+    "value": "233M",
+    "label": {
+     "en": "bus trips in Paris in 2025, up 2.4% on 2024",
+     "he": "נסיעות באוטובוסים בפריז ב-2025, עלייה של 2.4% לעומת 2024"
+    }
+   },
+   "data": {
+    "en": "Metro use rose 2.3% in 2025 and is now 1.1% above 2019, before the pandemic.",
+    "he": "השימוש במטרו עלה ב-2.3% ב-2025, והוא גבוה ב-1.1% מ-2019, לפני הקורונה."
+   },
+   "sources": [
+    {
+     "name": "City of Paris: transport 2025",
+     "url": "https://cdn.paris.fr/paris/2026/07/15/paris_ra2025-transports-en-commun-7-pages-06-07-copie-k95i.pdf"
+    },
+    {
+     "name": "How Parisians travelled in 2025",
+     "url": "https://www.paris.fr/pages/comment-se-sont-deplaces-les-parisiens-en-2025-35425"
+    }
+   ],
+   "facts": [
+    {
+     "en": "London went from 30 zero-emission buses in 2016 to over 2,000 in 2025, the largest zero-emission bus fleet in Western Europe. TfL estimates this will save 5 million tonnes of carbon over two decades.",
+     "he": "בלונדון היו 30 אוטובוסים אפס-פליטות ב-2016 ויותר מ-2,000 ב-2025, הצי הגדול במערב אירופה. לפי TfL זה יחסוך 5 מיליון טונות פחמן בעשרים שנה.",
+     "source": "https://tfl.gov.uk/info-for/media/press-releases/2025/june/london-hits-a-new-green-milestone-as-more-than-2-000-zero-emission-buses-now-on-capital-s-roads"
+    }
+   ],
+   "live": []
+  },
+  {
+   "id": "walk",
+   "category": {
+    "en": "Mobility",
+    "he": "תחבורה"
+   },
+   "title": {
+    "en": "Getting around by bike",
+    "he": "רכיבה על אופניים"
+   },
+   "headline": {
+    "value": "10.1%",
+    "label": {
+     "en": "of Parisians' commutes are by bike, more than by car (9%)",
+     "he": "מהנסיעות לעבודה של תושבי פריז הן באופניים, יותר מאשר ברכב (9%)"
+    }
+   },
+   "data": {
+    "en": "Census data for 2022. Cycling grew 47% between 2020 and 2025, and Vélib' bikes were rented 47.3 million times in 2025.",
+    "he": "נתוני מפקד 2022. הרכיבה גדלה ב-47% בין 2020 ל-2025, ואופני Vélib' הושכרו 47.3 מיליון פעמים ב-2025."
+   },
+   "sources": [
+    {
+     "name": "How Parisians travelled in 2025",
+     "url": "https://www.paris.fr/pages/comment-se-sont-deplaces-les-parisiens-en-2025-35425"
+    }
+   ],
+   "facts": [],
+   "live": [
+    "bikes"
+   ]
+  },
+  {
+   "id": "trees",
+   "category": {
+    "en": "Climate / Environment",
+    "he": "אקלים / סביבה"
+   },
+   "title": {
+    "en": "Tree canopy cooling: green lungs",
+    "he": "צל עצים: הריאות הירוקות"
+   },
+   "headline": {
+    "value": "8.8%",
+    "label": {
+     "en": "Paris's Green View Index: the greenery visible at street level",
+     "he": "מדד הנוף הירוק של פריז: שיעור הצמחייה הנראית מגובה הרחוב"
+    }
+   },
+   "data": {
+    "en": "The city lists 220,281 trees in its streets, parks and public buildings (December 2026). Woods and private gardens are not counted.",
+    "he": "העירייה רושמת 220,281 עצים ברחובות, בפארקים ובמבני ציבור (דצמבר 2026). יערות וגינות פרטיות לא נספרים."
+   },
+   "sources": [
+    {
+     "name": "MIT Treepedia",
+     "url": "https://senseable.mit.edu/treepedia"
+    },
+    {
+     "name": "Paris Data: trees",
+     "url": "https://opendata.paris.fr/explore/dataset/les-arbres/"
+    }
+   ],
+   "facts": [
+    {
+     "en": "A 2025 study found that increasing tree cover to 30% in European cities could have saved 1.16 million lives from heat between 2000 and 2019. A single mature tree provides cooling equal to 10 air conditioners running 20 hours a day!",
+     "he": "מחקר מ-2025 מצא שהגדלת כיסוי העצים ל-30% בערי אירופה הייתה יכולה להציל 1.16 מיליון בני אדם ממוות מחום בין 2000 ל-2019. עץ בוגר אחד מקרר כמו 10 מזגנים שפועלים 20 שעות ביממה!",
+     "source": "https://www.euronews.com/2025/05/02/planting-more-trees-in-cities-could-have-saved-11-million-lives-in-two-decades-study-sugge"
+    }
+   ],
+   "live": [
+    "trees",
+    "nature"
+   ]
+  },
+  {
+   "id": "sea",
+   "category": {
+    "en": "Environment",
+    "he": "סביבה"
+   },
+   "title": {
+    "en": "River swimming",
+    "he": "שחייה בנהר"
+   },
+   "headline": {
+    "value": "120,000",
+    "label": {
+     "en": "people swam in the Seine in summer 2026",
+     "he": "אנשים שחו בסיין בקיץ 2026"
+    }
+   },
+   "data": {
+    "en": "About 20% more than in 2025, the first summer of public swimming after a ban of about a century. The river sites closed for the season at the end of August.",
+    "he": "כ-20% יותר מאשר ב-2025, הקיץ הראשון של שחייה ציבורית אחרי איסור של כמאה שנה. אתרי הרחצה בנהר נסגרו לעונה בסוף אוגוסט."
+   },
+   "sources": [
+    {
+     "name": "City of Paris: swimming in 2026",
+     "url": "https://www.paris.fr/pages/baignades-a-paris-2026-l-annee-de-tous-les-records-36238"
+    },
+    {
+     "name": "CBS News: the Seine reopens",
+     "url": "https://www.cbsnews.com/amp/news/paris-france-seine-river-opens-swimming-century-long-ban"
+    }
+   ],
+   "facts": [],
+   "live": []
+  },
+  {
+   "id": "water",
+   "category": {
+    "en": "Water",
+    "he": "מים"
+   },
+   "title": {
+    "en": "Tap water quality",
+    "he": "איכות מי הברז"
+   },
+   "headline": {
+    "value": "483,000 m³",
+    "label": {
+     "en": "of drinking water a day for about 3 million users",
+     "he": "מי שתייה ביום לכ-3 מיליון משתמשים"
+    }
+   },
+   "data": {
+    "en": "Paris mixes spring water from the wider region with treated water from the Seine and the Marne. It is measured more than a million times a year.",
+    "he": "פריז משלבת מי מעיינות מהאזור עם מים מטופלים מהסיין ומהמארן. נעשות יותר ממיליון מדידות איכות בשנה."
+   },
+   "sources": [
+    {
+     "name": "City of Paris: water",
+     "url": "https://www.paris.fr/pages/tout-savoir-sur-l-eau-a-paris-18395"
+    }
+   ],
+   "facts": [
+    {
+     "en": "It takes 3 times more water to produce a plastic water bottle than the water it holds: a 1-liter bottle needs up to 3 liters to make. Bottled water uses up to 2,000 times more energy than tap water.",
+     "he": "לייצור בקבוק מים מפלסטיק נדרשים פי 3 יותר מים ממה שהוא מכיל: בקבוק של ליטר דורש עד 3 ליטרים. מים בבקבוק צורכים עד פי 2,000 יותר אנרגיה ממי ברז.",
+     "source": "https://pacinst.org/press_center/press_releases/bottled_water_0209.html"
+    }
+   ],
+   "live": []
+  },
+  {
+   "id": "waste",
+   "category": {
+    "en": "Waste",
+    "he": "פסולת"
+   },
+   "title": {
+    "en": "Recycling",
+    "he": "מיחזור"
+   },
+   "headline": {
+    "value": "~21%",
+    "label": {
+     "en": "of Paris's collected waste was recycled or recovered in 2024",
+     "he": "מהפסולת שנאספה בפריז מוחזרה או הושבה ב-2024"
+    }
+   },
+   "data": {
+    "en": "206,117 of the 989,832 tonnes collected. The share is our own calculation from the city report.",
+    "he": "206,117 מתוך 989,832 טונות שנאספו. השיעור הוא חישוב שלנו מתוך הדוח העירוני."
+   },
+   "sources": [
+    {
+     "name": "City of Paris waste report 2024",
+     "url": "https://cdn.paris.fr/paris/2025/12/22/rpqs-dechets-2024-03-10-25-bd-qHlT.pdf"
+    }
+   ],
+   "facts": [
+    {
+     "en": "Japan produces only 326 kg of waste per person a year, almost half of Israel's 650 kg! South Korea recycles and composts 52–60% of municipal waste, a global leader.",
+     "he": "ביפן נוצרים רק 326 ק\"ג פסולת לנפש בשנה, כמעט חצי מ-650 הק\"ג בישראל! דרום קוריאה ממחזרת ומקמפסטת 52%–60% מהפסולת העירונית, מובילה עולמית.",
+     "source": "https://www.sensoneo.com/global-waste-index/2025/"
+    }
+   ],
+   "live": []
+  },
+  {
+   "id": "fashion",
+   "category": {
+    "en": "Fashion",
+    "he": "אופנה"
+   },
+   "title": {
+    "en": "Fast-fashion waste",
+    "he": "פסולת אופנה מהירה"
+   },
+   "headline": {
+    "value": "~92M t",
+    "label": {
+     "en": "of textile waste a year worldwide; ~11 kg per person discarded in the EU",
+     "he": "פסולת טקסטיל בשנה בעולם; כ-11 ק\"ג לאדם נזרקים באיחוד האירופי"
+    }
+   },
+   "data": {
+    "en": "~92 million tonnes of textile waste globally each year; ~11 kg per person discarded in the EU.",
+    "he": "כ-92 מיליון טונות פסולת טקסטיל בעולם בכל שנה; כ-11 ק\"ג לאדם נזרקים באיחוד האירופי."
+   },
+   "sources": [
+    {
+     "name": "Sustainable Atlas",
+     "url": "https://sustainableatlas.org/post/data-story-global-textile-waste-flows-recycling-rates-fast-fashion-impact-1758"
+    }
+   ],
+   "facts": [
+    {
+     "en": "Every second, a garbage truck's worth of clothing is burned or landfilled. Wear each piece just 10 more times and you cut its carbon footprint by 14%!",
+     "he": "בכל שנייה, משאית זבל מלאה בבגדים נשרפת או מוטמנת. לבשו כל פריט עוד 10 פעמים, וטביעת הפחמן שלו תרד ב-14%!",
+     "source": "https://news.un.org/en/story/2025/03/1161636"
+    },
+    {
+     "en": "Ghana, one of the top destinations for discarded fast fashion, receives 15 million pieces of used clothing each week.",
+     "he": "גאנה, אחד היעדים המרכזיים של בגדי אופנה מהירה זרוקים, מקבלת 15 מיליון פריטי לבוש משומשים בכל שבוע.",
+     "source": "https://time.com/7307662/ghana-africa-fast-fashion-waste-pollution/"
+    }
+   ],
+   "live": []
+  }
+ ]
+}

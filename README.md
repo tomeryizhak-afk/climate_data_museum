@@ -1,6 +1,6 @@
-# Climate Data Museum: live Tel Aviv dashboard
+# Climate Data Museum: live city dashboard
 
-A static site (no build step) that shows live climate data for Tel Aviv next to the exhibit metrics.
+A static site (no build step) that shows live climate data for Tel Aviv, New York, Paris and Sydney next to the exhibit metrics.
 English and Hebrew (toggle in the top corner).
 
 ## Files
@@ -27,6 +27,22 @@ Hasadna Open Bus Stride (buses reporting in the Tel Aviv bounding box over the l
 GBIF (species recorded in the Tel Aviv box). CBS and data.gov.il adapters are ready: add a series ID / resource ID in `config.json`
 and set `enabled: true`.
 
+## Cities
+Every city is one entry under `cities` in `config.json`: coordinates, time zone, station, country and the list of tiles to show.
+The settings above `cities` are Tel Aviv's and act as defaults. Link straight to a city with `?city=new-york`, `?city=paris` or `?city=sydney`.
+
+| File | What it is |
+|---|---|
+| `data/metrics-<city>.json` | Exhibit cards for that city, in English and Hebrew |
+| `data/station-<city>.json` | Daily maximum temperatures from NOAA GHCN-Daily |
+| `data/cities.json` | Live numbers that a web page can't fetch itself (New York power mix, Sydney beaches and air stations, keyed sources) |
+| `scripts/fetch-cities.mjs` + `.github/workflows/fetch-cities.yml` | The job that writes the last two, every 30 minutes |
+
+Sydney's hot days are counted from July to June, because its summer runs across New Year.
+
+Optional keys, added as GitHub Actions secrets: `MTA_KEY` (New York buses), `TFNSW_KEY` (Sydney buses), `OPENELECTRICITY_KEY` (Sydney power),
+`EMBER_KEY` (monthly renewables, all cities). The Open Electricity field names come from its documentation; check them once the key arrives.
+
 ## Switching on the keyed sources
 1. Get the keys: IMS (ims.gov.il/en/ObservationDataAPI), Ministry of Environmental Protection air API (on request), Noga (apim-portal.noga-iso.co.il), Ember (api.ember-energy.org).
 2. GitHub repo → Settings → Secrets and variables → Actions: add `IMS_TOKEN`, `SVIVA_TOKEN`, `NOGA_KEY`, `EMBER_KEY`.
@@ -39,6 +55,6 @@ The Noga field mapping in `scripts/fetch-keyed.mjs` is a best guess until we see
 Push this folder to a public repo, then Settings → Pages → Deploy from branch → `main` / root.
 
 ## Open questions
-- "Hot day" = a daily max of 33°C or more (`config.json → heat.hotDayThresholdC`), chosen by Tomer on 3 Dec 2026.
+- "Hot day" = a daily max of 32°C or more in every city (`config.json → heat.hotDayThresholdC`). Still to be confirmed with Ronit.
 - Walkability source: the Times of Israel 15-minute-city link in the Excel is cut off; the label links to the site home page until we have the full URL.
 - Credits: WAQI requires attribution to WAQI and the Ministry of Environmental Protection, and non-profits should email them. Open-Meteo, OWID and Ember are CC BY 4.0. The footer and sources table carry these.
