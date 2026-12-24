@@ -22,7 +22,7 @@ jobs:
           TFNSW_KEY: ${{ secrets.TFNSW_KEY }}
           OPENELECTRICITY_KEY: ${{ secrets.OPENELECTRICITY_KEY }}
           EMBER_KEY: ${{ secrets.EMBER_KEY }}
-        run: node scripts/fetch-cities.mjs
+        run: node fetch-cities.mjs
       - name: Commit the data files if they changed
         run: |
           git config user.name "github-actions[bot]"
